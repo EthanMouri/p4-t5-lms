@@ -1,0 +1,10 @@
+Java classes define properties and methods.
+Java interfaces describe a contract for implementing behavior.
+Java exceptions represent errors during program execution.
+Maven builds Java projects and manages dependencies.
+Spring Boot simplifies configuration for Java applications.
+REST controllers receive HTTP requests and return responses.
+SQL joins combine records from related database tables.
+MongoDB stores data as documents.
+Kafka distributes messages using topics.
+JUnit tests verify Java application behavior.

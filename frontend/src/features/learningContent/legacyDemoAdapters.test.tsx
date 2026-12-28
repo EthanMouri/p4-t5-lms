@@ -1,0 +1,55 @@
+import { act, renderHook, waitFor, cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { getCurrentUser, getAuthToken } from '../../currentUser';
+import { getLearningDemoActor } from './demoActor';
+import { getExternalModuleItems } from './externalContent';
+import { demoAssessments, demoAnswerKeys } from '../assessments/demoQuestions';
+import { courses } from '../../data/courses';
+import { useCourseContent } from './useCourseContent';
+import { loadCourseContent } from './learningContentService';
+import type { CourseContent } from './learningContent';
+vi.mock('./learningContentService', () => ({ loadCourseContent: vi.fn() }));
+const actor = getLearningDemoActor('teacher');
+const data: CourseContent = { courseTitle: 'Java', modules: [], lessons: [], externalItems: [] };
+beforeEach(() => { localStorage.clear(); vi.resetAllMocks(); vi.mocked(loadCourseContent).mockResolvedValue(data); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+it('keeps demo actors, course dates, assessment keys and module links consistent', async () => {
+    expect(getCurrentUser('student')).toEqual({ id: 1, role: 'student' });
+    expect(actor.teachingCourseIds).toEqual([8]);
+    expect(getLearningDemoActor('admin').teachingCourseIds).toEqual([]);
+    expect(getAuthToken()).toBeNull();
+    localStorage.setItem('token', 'demo');
+    expect(getAuthToken()).toBe('demo');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('disabled'); });
+    expect(getAuthToken()).toBeNull();
+    expect(courses.every(c => c.startDate instanceof Date)).toBe(true);
+    const items = await getExternalModuleItems();
+    expect(items).toHaveLength(demoAssessments.length);
+    for (const [index, assessment] of demoAssessments.entries()) {
+        expect(items[index]).toEqual(expect.objectContaining({ courseId: assessment.courseId, moduleId: assessment.moduleId, reference: { kind: 'assessment', assessmentId: assessment.id } }));
+        expect(assessment.questions.every(q => q.options.some(o => o.id === demoAnswerKeys[assessment.id][q.id]))).toBe(true);
+    }
+});
+it('loads and refreshes demo course content and ignores prior routes', async () => {
+    const v = renderHook(({ course }) => useCourseContent(actor, course), { initialProps: { course: 1 } });
+    expect(v.result.current.data).toBeUndefined();
+    await waitFor(() => expect(v.result.current.data).toEqual(data));
+    vi.mocked(loadCourseContent).mockResolvedValueOnce({ ...data, courseTitle: 'Refreshed' });
+    await act(async () => v.result.current.refresh());
+    expect(v.result.current.data?.courseTitle).toBe('Refreshed');
+    let resolve!: (c: CourseContent) => void;
+    let reject!: (e: Error) => void;
+    vi.mocked(loadCourseContent).mockReturnValueOnce(new Promise(r => resolve = r)).mockReturnValueOnce(new Promise((_, r) => reject = r)).mockResolvedValueOnce({ ...data, courseTitle: 'Current' });
+    v.rerender({ course: 2 });
+    v.rerender({ course: 3 });
+    v.rerender({ course: 4 });
+    await waitFor(() => expect(v.result.current.data?.courseTitle).toBe('Current'));
+    await act(async () => { resolve({ ...data, courseTitle: 'Stale' }); reject(new Error('late')); });
+    expect(v.result.current.data?.courseTitle).toBe('Current');
+    vi.mocked(loadCourseContent).mockRejectedValueOnce(new Error('Offline'));
+    v.rerender({ course: 5 });
+    await waitFor(() => expect(v.result.current.error).toBe('Offline'));
+    vi.mocked(loadCourseContent).mockRejectedValueOnce(null);
+    v.rerender({ course: 6 });
+    await waitFor(() => expect(v.result.current.error).toBe('Could not load course content.'));
+});

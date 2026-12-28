@@ -1,0 +1,242 @@
+[
+  {
+    "question": "Java prerequisites?",
+    "document": "training-policy.md",
+    "phrase": "Java prerequisites include",
+    "course_id": null
+  },
+  {
+    "question": "working JDK installation?",
+    "document": "training-policy.md",
+    "phrase": "working JDK installation",
+    "course_id": null
+  },
+  {
+    "question": "Python prerequisites?",
+    "document": "training-policy.md",
+    "phrase": "Python prerequisites include",
+    "course_id": null
+  },
+  {
+    "question": "Python interpreter?",
+    "document": "training-policy.md",
+    "phrase": "Python interpreter",
+    "course_id": null
+  },
+  {
+    "question": "attendance instructor absent?",
+    "document": "training-policy.md",
+    "phrase": "notify their instructor",
+    "course_id": null
+  },
+  {
+    "question": "attendance requirements?",
+    "document": "training-policy.md",
+    "phrase": "Attendance requires",
+    "course_id": null
+  },
+  {
+    "question": "assignment deadlines?",
+    "document": "training-policy.md",
+    "phrase": "Assignment deadlines are",
+    "course_id": null
+  },
+  {
+    "question": "course dashboard deadlines?",
+    "document": "training-policy.md",
+    "phrase": "course dashboard",
+    "course_id": null
+  },
+  {
+    "question": "enrollment confirmed?",
+    "document": "training-policy.md",
+    "phrase": "Enrollment is confirmed",
+    "course_id": null
+  },
+  {
+    "question": "course enrollment approved?",
+    "document": "training-policy.md",
+    "phrase": "request is approved",
+    "course_id": null
+  },
+  {
+    "question": "password resets?",
+    "document": "training-policy.md",
+    "phrase": "Password resets are handled",
+    "course_id": null
+  },
+  {
+    "question": "LMS administrator password?",
+    "document": "training-policy.md",
+    "phrase": "LMS administrator",
+    "course_id": null
+  },
+  {
+    "question": "technical support?",
+    "document": "training-policy.md",
+    "phrase": "Technical support requests",
+    "course_id": null
+  },
+  {
+    "question": "support error message?",
+    "document": "training-policy.md",
+    "phrase": "error message",
+    "course_id": null
+  },
+  {
+    "question": "course announcements?",
+    "document": "training-policy.md",
+    "phrase": "Course announcements",
+    "course_id": null
+  },
+  {
+    "question": "assigned instructor announcements?",
+    "document": "training-policy.md",
+    "phrase": "assigned instructor",
+    "course_id": null
+  },
+  {
+    "question": "peer reviews?",
+    "document": "training-policy.md",
+    "phrase": "Peer reviews should",
+    "course_id": null
+  },
+  {
+    "question": "respectful constructive reviews?",
+    "document": "training-policy.md",
+    "phrase": "respectful and constructive",
+    "course_id": null
+  },
+  {
+    "question": "published learning materials?",
+    "document": "training-policy.md",
+    "phrase": "Published learning materials",
+    "course_id": null
+  },
+  {
+    "question": "enrolled learners materials?",
+    "document": "training-policy.md",
+    "phrase": "enrolled learners",
+    "course_id": null
+  },
+  {
+    "question": "Java classes?",
+    "document": "java-course.txt",
+    "phrase": "Java classes define",
+    "course_id": 7
+  },
+  {
+    "question": "properties methods?",
+    "document": "java-course.txt",
+    "phrase": "properties and methods",
+    "course_id": 7
+  },
+  {
+    "question": "Java interfaces?",
+    "document": "java-course.txt",
+    "phrase": "Java interfaces describe",
+    "course_id": 7
+  },
+  {
+    "question": "Java exceptions?",
+    "document": "java-course.txt",
+    "phrase": "Java exceptions represent",
+    "course_id": 7
+  },
+  {
+    "question": "Maven dependencies?",
+    "document": "java-course.txt",
+    "phrase": "Maven builds Java",
+    "course_id": 7
+  },
+  {
+    "question": "Spring Boot?",
+    "document": "java-course.txt",
+    "phrase": "Spring Boot simplifies",
+    "course_id": 7
+  },
+  {
+    "question": "REST controllers?",
+    "document": "java-course.txt",
+    "phrase": "REST controllers receive",
+    "course_id": 7
+  },
+  {
+    "question": "HTTP requests responses?",
+    "document": "java-course.txt",
+    "phrase": "HTTP requests and return responses",
+    "course_id": 7
+  },
+  {
+    "question": "SQL joins?",
+    "document": "java-course.txt",
+    "phrase": "SQL joins combine",
+    "course_id": 7
+  },
+  {
+    "question": "MongoDB documents?",
+    "document": "java-course.txt",
+    "phrase": "MongoDB stores data",
+    "course_id": 7
+  },
+  {
+    "question": "Kafka topics?",
+    "document": "java-course.txt",
+    "phrase": "Kafka distributes messages",
+    "course_id": 7
+  },
+  {
+    "question": "JUnit tests?",
+    "document": "java-course.txt",
+    "phrase": "JUnit tests verify",
+    "course_id": 7
+  },
+  {
+    "question": "Who discovered quantum entanglement?",
+    "document": null,
+    "phrase": null,
+    "course_id": null
+  },
+  {
+    "question": "What is the weather forecast?",
+    "document": null,
+    "phrase": null,
+    "course_id": null
+  },
+  {
+    "question": "What is my private grade?",
+    "document": null,
+    "phrase": null,
+    "course_id": 7
+  },
+  {
+    "question": "How do I reset my bank PIN?",
+    "document": null,
+    "phrase": null,
+    "course_id": null
+  },
+  {
+    "question": "Java polymorphism?",
+    "document": null,
+    "phrase": null,
+    "course_id": 7
+  },
+  {
+    "question": "Docker compose syntax?",
+    "document": null,
+    "phrase": null,
+    "course_id": 7
+  },
+  {
+    "question": "MongoDB documents?",
+    "document": null,
+    "phrase": null,
+    "course_id": null
+  },
+  {
+    "question": "Kafka topics?",
+    "document": null,
+    "phrase": null,
+    "course_id": 8
+  }
+]

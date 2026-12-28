@@ -1,0 +1,187 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Editor, EditorContent } from '@tiptap/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import LessonRichTextEditor from './LessonRichTextEditor';
+import LessonEditorToolbar from './LessonEditorToolbar';
+import LessonToolbarOverflow from './LessonToolbarOverflow';
+import { createLessonEditorExtensions, getLessonLinkUrl } from '../../../utils/Lessons/lessonEditorExtensions';
+import { getLessonSyntaxRanges } from '../../../utils/Lessons/lessonEditorSyntax';
+let observer: ResizeObserverCallback;
+const disconnect = vi.fn();
+const editors: Editor[] = [];
+const make = (content: string | object = '<p>Example</p>') => { const e = new Editor({ extensions: createLessonEditorExtensions(), content }); editors.push(e); return e; };
+const button = (name: string) => screen.getByRole('button', { name });
+const click = (name: string) => fireEvent.click(button(name));
+const change = (name: string, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
+beforeEach(() => { vi.stubGlobal('ResizeObserver', class {
+    constructor(cb: ResizeObserverCallback) { observer = cb; }
+    observe() { }
+    disconnect() { disconnect(); }
+}); vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1800); if (!Range.prototype.getClientRects)
+    Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [] }); if (!Range.prototype.getBoundingClientRect)
+    Object.defineProperty(Range.prototype, 'getBoundingClientRect', { configurable: true, value: () => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }) }); });
+afterEach(() => { cleanup(); for (const e of editors.splice(0))
+    e.destroy(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+it('uses the real editor commands for text formatting, lists, headings, and inline/code-block language', async () => {
+    const e = make();
+    render(<><LessonEditorToolbar editor={e}/><EditorContent editor={e}/></>);
+    await act(async () => e.commands.setTextSelection({ from: 1, to: 8 }));
+    expect(button('Bold')).toHaveAttribute('aria-pressed', 'false');
+    for (const [name, mark] of [['Bold', 'bold'], ['Italic', 'italic'], ['Underline', 'underline'], ['Strikethrough', 'strike']]) {
+        click(name);
+        expect(e.isActive(mark)).toBe(true);
+        click(name);
+        expect(e.isActive(mark)).toBe(false);
+    }
+    change('Text style', 'h2');
+    expect(e.isActive('heading', { level: 2 })).toBe(true);
+    change('Text style', 'h3');
+    expect(e.isActive('heading', { level: 3 })).toBe(true);
+    change('Text style', 'paragraph');
+    expect(e.isActive('paragraph')).toBe(true);
+    click('Inline code');
+    await waitFor(() => expect(screen.getByLabelText('Inline code language')).toBeInTheDocument());
+    change('Inline code language', 'javascript');
+    expect(e.getAttributes('code').language).toBe('javascript');
+    await act(async () => e.commands.setTextSelection(3));
+    expect(e.can().setLessonInlineCodeLanguage('java')).toBe(true);
+    change('Inline code language', 'java');
+    expect(e.getAttributes('code').language).toBe('java');
+    click('Inline code');
+    await act(async () => e.commands.setTextSelection({ from: 1, to: 8 }));
+    await act(async () => e.commands.unsetCode());
+    for (const [title, type] of [['Bullet list', 'bulletList'], ['Numbered list', 'orderedList'], ['Block quote', 'blockquote']]) {
+        click(title);
+        expect(e.isActive(type)).toBe(true);
+        click(title);
+        expect(e.isActive(type)).toBe(false);
+    }
+    click('Code block');
+    expect(e.isActive('codeBlock')).toBe(true);
+    await waitFor(() => expect(screen.getByLabelText('Text style')).toBeDisabled());
+    await waitFor(() => expect(screen.getByLabelText('Code block language')).toBeInTheDocument());
+    change('Code block language', 'python');
+    expect(e.getAttributes('codeBlock').language).toBe('python');
+    change('Code block language', 'java');
+    click('Code block');
+    expect(e.isActive('codeBlock')).toBe(false);
+    click('Horizontal divider');
+    expect(e.getJSON().content?.some(n => n.type === 'horizontalRule')).toBe(true);
+    await waitFor(() => expect(button('Undo')).not.toBeDisabled());
+    click('Undo');
+    await waitFor(() => expect(button('Redo')).not.toBeDisabled());
+    click('Redo');
+});
+it('validates insertion forms, adds and removes links, images and table rows/columns', async () => {
+    const e = make();
+    render(<><LessonEditorToolbar editor={e}/><EditorContent editor={e}/></>);
+    await act(async () => e.commands.setTextSelection({ from: 1, to: 8 }));
+    click('Add or edit link');
+    click('Apply link');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a complete web URL');
+    change('Link URL', 'javascript:alert(1)');
+    click('Apply link');
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    change('Link URL', ' https://example.org ');
+    click('Apply link');
+    expect(e.getAttributes('link').href).toBe('https://example.org/');
+    click('Add or edit link');
+    expect(screen.getByLabelText('Link URL')).toHaveValue('https://example.org/');
+    fireEvent.keyDown(screen.getByLabelText('Link URL'), { key: 'Escape' });
+    expect(screen.queryByLabelText('Link URL')).toBeNull();
+    click('Remove link');
+    expect(e.isActive('link')).toBe(false);
+    await act(async () => e.commands.setTextSelection(3));
+    click('Add or edit link');
+    change('Link URL', 'http://example.com');
+    click('Apply link');
+    expect(e.getText()).toContain('http://example.com/');
+    click('Add or edit link');
+    click('Add or edit link');
+    expect(screen.queryByLabelText('Link URL')).toBeNull();
+    click('Add image');
+    click('Insert image');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a complete HTTPS image URL');
+    change('Image URL', 'https://example.org/diagram.png');
+    click('Insert image');
+    expect(screen.getByRole('alert')).toHaveTextContent('Add a short description');
+    change('Image description', ' Diagram ');
+    click('Insert image');
+    expect(e.getJSON().content?.some(n => n.type === 'image' && n.attrs?.alt === 'Diagram')).toBe(true);
+    click('Add image');
+    click('Cancel');
+    expect(screen.queryByLabelText('Image URL')).toBeNull();
+    click('Add image');
+    click('Add image');
+    expect(screen.queryByLabelText('Image URL')).toBeNull();
+    await act(async () => e.commands.setContent('<p>Table</p>'));
+    click('Insert table');
+    await screen.findByRole('group', { name: 'Table tools' });
+    expect(button('Insert table')).toBeDisabled();
+    for (const name of ['Add row', 'Add column', 'Delete row', 'Delete column', 'Toggle header row', 'Delete table'])
+        click(name);
+    expect(e.isActive('table')).toBe(false);
+});
+it('moves overflowing groups into an accessible menu and closes it on outside click or Escape', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150);
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 70 } as DOMRect);
+    const fn = vi.fn();
+    const view = render(<LessonToolbarOverflow>{[<button key="one">One</button>, <button key="two" onClick={fn}>Two</button>, <select key="three" aria-label="Format"><option>A</option></select>]}</LessonToolbarOverflow>);
+    await screen.findByRole('button', { name: 'More tools' });
+    fireEvent.mouseDown(button('More tools'));
+    click('More tools');
+    const menu = screen.getByRole('group', { name: 'More formatting options' });
+    fireEvent.click(within(menu).getByLabelText('Format'));
+    expect(menu).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(menu).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('group', { name: 'More formatting options' })).toBeNull();
+    click('More tools');
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('group', { name: 'More formatting options' })).toBeNull();
+    click('More tools');
+    fireEvent.pointerDown(screen.getByRole('group', { name: 'More formatting options' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'More formatting options' })).getByRole('button', { name: 'Two' }));
+    expect(fn).toHaveBeenCalled();
+    expect(screen.queryByRole('group', { name: 'More formatting options' })).toBeNull();
+    await act(async () => observer([], {} as ResizeObserver));
+    view.unmount();
+    expect(disconnect).toHaveBeenCalled();
+});
+it('highlights syntax and pairs matching brackets while preserving editable content', async () => {
+    const e = make({ type: 'doc', content: [{ type: 'codeBlock', attrs: { language: 'javascript' }, content: [{ type: 'text', text: 'const x = [({x: 1})]; const y = `a ${x}`; }\n// comment' }] }, { type: 'paragraph', content: [{ type: 'text', text: 'normal ' }, { type: 'text', text: 'func(x)', marks: [{ type: 'code', attrs: { language: 'python' } }] }] }] });
+    const v = render(<EditorContent editor={e}/>);
+    const ranges = getLessonSyntaxRanges(e.state.doc);
+    expect(ranges.some(r => r.attributes.class.includes('keyword'))).toBe(true);
+    const pair = ranges.find(r => r.pairId)!;
+    expect(ranges.filter(r => r.pairId === pair.pairId)).toHaveLength(2);
+    expect(ranges.some(r => r.bracket === '}' && !r.pairId)).toBe(true);
+    await waitFor(() => expect(v.container.querySelector('[data-lesson-brace-pair]')).not.toBeNull());
+    const target = v.container.querySelector('[data-lesson-brace-pair]')!;
+    fireEvent.mouseOver(target);
+    expect(v.container.querySelectorAll('.brace-hover').length).toBeGreaterThan(0);
+    fireEvent.mouseOver(target);
+    fireEvent.mouseOut(target, { relatedTarget: document.body });
+    expect(v.container.querySelectorAll('.brace-hover')).toHaveLength(0);
+    fireEvent.mouseOver(target);
+    await act(async () => e.commands.insertContent('x'));
+    expect(e.getJSON().content?.length).toBeGreaterThan(0);
+    expect(v.container.querySelectorAll('.brace-hover')).toHaveLength(0);
+});
+it('shares safe HTML parsing rules and reports rich document updates', async () => {
+    expect(getLessonLinkUrl('not a URL')).toBeNull();
+    expect(getLessonLinkUrl('https://u:p@example.org')).toBeNull();
+    expect(getLessonLinkUrl('https://example.org')).toBe('https://example.org/');
+    const e = make('<p><code data-language="python">x</code> <a href="javascript:alert(1)">bad</a></p><img src="http://example.org/bad.png"><img src="https://example.org/good.png">');
+    expect(e.getJSON().content?.some(n => n.type === 'image' && n.attrs?.src === 'https://example.org/good.png')).toBe(true);
+    expect(JSON.stringify(e.getJSON())).not.toContain('bad.png');
+    expect(e.getHTML()).toContain('data-language="python"');
+    const change = vi.fn();
+    render(<LessonRichTextEditor initialContent={{ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Original' }] }] }} onChange={change}/>);
+    const text = await screen.findByRole('textbox', { name: 'Lesson content' });
+    expect(text).toHaveTextContent('Original');
+    click('Horizontal divider');
+    await waitFor(() => expect(change).toHaveBeenCalled());
+    expect(JSON.stringify(change.mock.calls.at(-1)![0])).toContain('horizontalRule');
+});
