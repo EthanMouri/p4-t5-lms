@@ -1,191 +1,210 @@
-# Project 3 — Learning Management System
+# Project 4 — Learning Management System (LMS)
 
-Team 5: Sam Kauffman, Taylor Brannon, Nicholas Castelluzzo, Ethan Mouri, Krishna Shivkumar, Ryan Chan.
+**Team 5:** Sam Kauffman, Taylor Brannon, Nicholas Castelluzzo, Ethan Mouri, Krishna Shivkumar, Ryan Chan.
 
-A local microservices migration of Project 2. Each teammate runs their own independent environment; no cloud account or paid hosting is required. The original frontend structure is retained. Business logic is migrated by the six service owners.
+Project 4 builds on our Project 3 LMS. Students can enroll in courses, study lessons, complete assessments and ask the new **Knowledge Assistant** questions. Teachers manage courses and learning materials, and administrators manage users and reports.
 
-## Prerequisites
+The assistant searches approved training material before answering and links to the sources it uses. This is called RAG (retrieval-augmented generation). All six existing Java microservices, their databases, and the React frontend still work together. The AI runs locally, too — no paid API, cloud account or hosting required.
 
-- Git and a GitHub account with access to this repository.
-- JDK 25 (check with java -version).
-- Docker Desktop or Docker Engine with Docker Compose v2. Allocate sufficient memory for MySQL, MongoDB and Kafka; 16 GB system RAM is recommended when running the entire stack.
-- Node.js and npm compatible with the original frontend lockfile. Use the same Node version your team used in Project 2.
-- Bash and curl (macOS/Linux terminal or Git Bash on Windows). All commands below use Bash.
-- Maven 3.10.1 is supplied by the Maven Wrapper; no separate Maven installation is required.
+## 1. Before you start
 
-## First-time installation and verification
+Install these once on your computer. You can keep using the tools you installed for Project 3.
 
-### 1. Clone the repository
+| Tool | What you need |
+| --- | --- |
+| [Git](https://git-scm.com/) | Windows: install Git for Windows, which includes Git Bash. |
+| [Java JDK 25](https://adoptium.net/) | Select Java 25, not an older JDK. |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Start the app and wait for Docker to be ready. |
+| [Node.js 24 LTS](https://nodejs.org/) | Includes npm, used for the frontend. |
+| [Python 3.12](https://www.python.org/downloads/) | macOS: install the python3.12 command. Windows: install Python with the launcher (py) and add it to PATH. |
+| [Ollama](https://ollama.com/download) | Free local AI model runner. Install the desktop app and make sure the ollama command is available. Optional for offline mode. |
 
-    git clone https://github.com/EthanMouri/p3-t5-lms.git
-    cd p3-t5-lms
+16 GB of system RAM is recommended (AI models also require disk space). The first setup needs internet access for dependencies, Docker images and models. Subsequent runs reuse what is installed unless something is missing or has changed. You do **not** need to install Maven separately.
 
-If you already cloned the repository, use your existing local working copy on the appropriate branch.
+**Which terminal?**
 
-### 2. Start the Docker dependencies
+- **macOS:** use the built-in **Terminal** app (zsh or Bash is fine).
+- **Windows:** use **Git Bash** for every Bash command below. In VS Code, open Terminal → New Terminal → select the Git Bash profile. Do not use PowerShell, Command Prompt or WSL for these launchers.
 
-Start Docker first. From the repository root:
+Open the project root (the folder containing this README, pom.xml, frontend and scripts). If you do not have the repository yet, open a terminal in the parent directory and run:
 
-    bash scripts/start-development-environment.sh
+**macOS — Terminal / Windows — Git Bash (same commands)**
 
-On the first run, this creates infrastructure/docker/.env with blank database password variables and exits. Open that file and enter your own nonempty passwords for all eight variables. Do not copy another teammate's passwords. The .env file is ignored by Git.
+```bash
+git clone https://github.com/EthanMouri/p4-t5-lms.git
+cd p4-t5-lms
+```
 
-Run the same command again:
+If you already have a clone, pull the latest code instead. Use your existing SSH URL/account if you configured SSH for GitHub. Do not reclone just to update.
 
-    bash scripts/start-development-environment.sh
+**If you have Project 3 data:** stop its running Java applications and frontend first. Project 4 intentionally uses the same Docker volume names. If those database volumes already exist, copy your own original Project 3 `infrastructure/docker/.env` into the matching Project 4 folder **if it is missing**. This keeps the existing database passwords correct. If this is a fresh installation, the new setup creates random local database passwords for you. Never commit this file.
 
-This builds and starts MySQL and MongoDB, creates the six databases/service accounts and loads their development data on empty volumes, starts Kafka, creates the 16 application/dead-letter topics, and generates a local RSA signing key pair. Existing Docker volumes and key files are retained on normal subsequent startups.
+## 2. Choose how to start
 
-### 3. Build the local Java applications
+### Option A — Quick setup (recommended)
 
-From the repository root:
+Open Docker Desktop. From the project root:
 
-    bash ./mvnw clean install
+**macOS — Terminal**
+```bash
+bash "scripts/project 4/quick_set_up.sh"
+```
 
-This builds the parent, the shared-service-configuration library and eight independently runnable Spring Boot applications. It installs the shared library into your local Maven repository so individual services can be developed independently. The legacy Project 2 backend is not built by this command.
+**Windows — Git Bash**
+```bash
+bash "scripts/project 4/quick_set_up.sh"
+```
 
-### 4. Start the Spring Boot applications
+Keep this terminal open. The script:
 
-From the repository root:
+1. Creates or reuses your database settings, starts MySQL, MongoDB and Kafka and prepares local keys/topics.
+2. Builds the Java services and installs Python and frontend dependencies as needed.
+3. Starts all eight Java applications (six business services, the configuration server and the API gateway).
+4. Starts Ollama if necessary and downloads the two free local models **only if missing**.
+5. Starts the Knowledge Assistant and the React frontend.
+6. Runs live checks against the actual LMS, including real logins and database-backed features, Kafka, and a chatbot question with a citation. Adds a bundled synthetic training document so you can try the assistant immediately.
 
-    bash scripts/start-local-applications.sh
+Wait for **Project 4 is ready!**. If a live check fails, the script reports the failure and keeps the running applications open for troubleshooting. Open [http://localhost:5173](http://localhost:5173).
 
-Keep this terminal running. The script starts the configuration server first, then identity, then the remaining services and API gateway. Logs are in .local-development/logs/. Press Ctrl+C in this terminal to stop only the Spring Boot processes this script started.
+The first AI download can take a while. On later runs, the setup skips unchanged installed Python/npm packages, reuses Maven and Docker caches, and skips models that are already installed. Java is rebuilt to include your latest code. Empty databases receive Project 3's existing seed data; existing records are kept.
 
-Expected final startup message:
+### Option B — Individual scripts (for development or a demonstration)
 
-    All eight Spring Boot applications are healthy. Keep this terminal running; Ctrl+C stops them.
+Use this if you want to stop and restart individual services independently. Do not run it alongside quick setup.
 
-### 5. Verify the fresh installation
+Run the preparation script first and wait for it to finish.
 
-Open a second terminal at the repository root:
+**macOS — Terminal**
+```bash
+bash "scripts/project 4/00_prepare.sh"
+```
 
-    bash scripts/verify-development-environment.sh
+**Windows — Git Bash**
+```bash
+bash "scripts/project 4/00_prepare.sh"
+```
 
-This checks the 18 original database record counts, all six service/database connections, gateway forwarding, configuration server, all Kafka topics, Kafka connectivity from the local Java applications, actual Kafka message production and consumption, JWT verification, admin role enforcement, cookie authentication and local-origin protection. It creates only short-lived synthetic JWTs and a temporary Kafka test topic; no real user is logged in or created by the verification.
+Then open a separate terminal in the project root for each numbered script below. Start them **in order**, waiting for the previous application's startup message before moving on. Keep every service terminal open.
 
-Expected final message:
+**macOS — Terminal / Windows — Git Bash (same commands)**
 
-    All initial local infrastructure checks passed.
+| Order | Command | Port |
+| --- | --- | ---: |
+| 1 | `bash "scripts/project 4/01_configuration_server.sh"` | 8888 |
+| 2 | `bash "scripts/project 4/02_identity_service.sh"` | 8081 |
+| 3 | `bash "scripts/project 4/03_course_service.sh"` | 8082 |
+| 4 | `bash "scripts/project 4/04_content_service.sh"` | 8083 |
+| 5 | `bash "scripts/project 4/05_enrollment_assessment_service.sh"` | 8084 |
+| 6 | `bash "scripts/project 4/06_review_service.sh"` | 8085 |
+| 7 | `bash "scripts/project 4/07_notification_reporting_service.sh"` | 8086 |
+| 8 | `bash "scripts/project 4/08_api_gateway.sh"` | 8080 |
+| 9 | `bash "scripts/project 4/09_knowledge_assistant.sh"` | 8087 |
+| 10 | `bash "scripts/project 4/10_frontend.sh"` | 5173 |
 
-The exact seed counts are expected only in a fresh environment. Later business logic may legitimately modify those counts.
+Open one more terminal after the frontend starts and run the live checks. This also indexes the sample document.
 
-### 6. Start the frontend
+**macOS — Terminal / Windows — Git Bash**
+```bash
+bash "scripts/project 4/11_verify_live.sh"
+```
 
-In a third terminal, from the repository root:
+The check exits when it finishes; the application terminals remain running.
 
-    cd frontend
-    npm ci
-    VITE_USE_MOCK=false VITE_API_URL=/api npm run dev -- --strictPort
+### Optional: lightweight offline mode
 
-Open http://localhost:5173. The existing Vite proxy forwards /api requests to the local API Gateway on port 8080. No frontend component restructuring is needed.
+For a laptop with limited memory, the assistant can search documents and return exact excerpts without running an AI model. This is not the full neural AI mode, but is useful for development and testing.
 
-At the foundation stage, the original UI can load, but login, registration, course pages and other business APIs will not work until their owners migrate the controllers and logic. This is expected, not an infrastructure failure.
+**macOS — Terminal / Windows — Git Bash**
 
-## Local applications and dependencies
+For quick setup:
+```bash
+bash "scripts/project 4/quick_set_up.sh" --offline
+```
 
-| Application | Port | Database |
-| --- | ---: | --- |
-| API Gateway | 8080 | None |
-| Identity Service | 8081 | identity_db |
-| Course Service | 8082 | course_db |
-| Content Service | 8083 | content_db (MongoDB) |
-| Enrollment and Assessment Service | 8084 | enrollment_assessment_db |
-| Review Service | 8085 | review_db |
-| Notification and Reporting Service | 8086 | notification_reporting_db |
-| Configuration Server | 8888 | None |
-| MySQL (Docker) | 3307 | Five independently owned databases |
-| MongoDB (Docker) | 27019 | Content database |
-| Apache Kafka (Docker) | 9092 | Local message broker |
-| Vite frontend | 5173 | None |
+For separate terminals, add `--offline` to scripts 00 and 09 only. The other commands stay the same.
 
-The Spring Boot applications run directly on your computer, not in Docker. The Docker containers are shared local infrastructure, not shared remote databases.
+The normal mode downloads `qwen2.5:1.5b` for answers and `nomic-embed-text` for document search. They run on your own computer. If you switch modes, reindex your other documents from the assistant; the setup refreshes only its bundled sample.
 
-Java 25, Spring Boot 4.1.3, Maven 3.10.1, Spring Cloud 2025.1.5, MySQL 8.4, MongoDB 8.0 and Apache Kafka 4.1.2 are pinned by the shared configuration.
+## 3. Try the chatbot and the LMS
 
-## Daily development
+Open [http://localhost:5173](http://localhost:5173) and log in using the existing seeded accounts. These are for local demonstrations only.
 
-Docker volumes retain data between sessions. Normally there is no reason to delete them or regenerate keys.
+| Role | Email |
+| --- | --- |
+| Student | student@example.com |
+| Teacher | teacher@example.com |
+| Administrator | admin@example.com |
 
-Start Docker and run from the repository root:
+The original test password is `SecureBank123!` for these three accounts. If you changed the demo passwords, use your current passwords. For automatic live checks, set the corresponding `LMS_STUDENT_PASSWORD`, `LMS_TEACHER_PASSWORD`, or `LMS_ADMIN_PASSWORD` environment variable in your terminal before launching/verifying. Do not put personal passwords in Git.
 
-    bash scripts/start-development-environment.sh
-    bash ./mvnw clean install
+1. Log in as the student. Open a course, look at its published lessons, assessments, reviews, and notifications.
+2. Open **Knowledge Assistant** from the dashboard. Select **General LMS knowledge**, then ask **Java prerequisites?**
+3. It should cite the sample training policy and explain that Java requires programming fundamentals and a working JDK. Click the citation to read its source. The sample is fictional training material, not official Revature policy.
+4. Ask an unrelated question, such as **Who discovered quantum entanglement?** It should decline if its approved sources do not answer it.
+5. Log in as a teacher or administrator. Select one of your courses in the assistant and import a published lesson, or upload an approved PDF, TXT, Markdown or HTML document. Ask questions about that material as a student enrolled in the course.
+6. Check that teachers can still manage courses and administrators can still view reports. Students should not be able to upload global training documents or read restricted course material.
 
-Run the whole stack with bash scripts/start-local-applications.sh, or run only the applications required for your task:
+Only approved documents are indexed. Existing LMS lessons are not automatically copied; a course owner or admin must select the published lessons to import. That keeps private learner records and assessments out of the chatbot.
 
-    bash scripts/start-local-service.sh configuration-server
+## 4. Run the automated tests and coverage
 
-Keep that terminal open. In another terminal, start your own service, for example:
+The live checks in step 2 prove the services can communicate with real local data. The coverage tests are separate.
 
-    bash scripts/start-local-service.sh content-service
+To run **all** tests, stop quick setup or all the individual application terminals with Ctrl+C. Leave Docker Desktop running. Use a terminal at the project root:
 
-Substitute identity-service, course-service, enrollment-assessment-service, review-service or notification-reporting-service as appropriate. Start identity-service for any authenticated calls, and api-gateway when testing via the frontend. Each command runs the service locally using Maven, with the database password read from the running Docker container. It does not print passwords or create another secrets file.
+**macOS — Terminal / Windows — Git Bash**
+```bash
+bash "scripts/project 4/12_run_tests.sh"
+```
 
-For IDE debugging, import the root Maven project, select JDK 25, and run the chosen service's main class after starting Docker and the configuration server. Provide that service's database password as its corresponding environment variable (the names in infrastructure/docker/.env.example). For identity, also set LMS_PRIVATE_KEY_PATH and LMS_PUBLIC_KEY_PATH to the absolute paths of .local-development/authentication/identity-private.pem and identity-public.pem. Do not commit a launch configuration containing actual secrets. Rebuild the shared library with bash ./mvnw clean install when it changes.
+This uses the existing Java/Docker integration verification and measures line and branch coverage for the six business services, the whole React frontend, and Project 4 Python modules. It also checks that the frontend builds. Both line and branch gates require at least 95%. It can take several minutes.
 
-Never run the old Project 2 monolith alongside the gateway on port 8080. Stop an individual Spring Boot application with Ctrl+C in its own terminal. Stop the local Docker dependencies without deleting data:
+For only the full frontend and AI Python tests (no real Java/Docker integration):
 
-    cd infrastructure/docker
-    docker compose down
-    cd ../..
+**macOS — Terminal / Windows — Git Bash**
+```bash
+bash "scripts/project 4/12_run_tests.sh" --frontend-ai-only
+```
 
-## Service ownership and shared conventions
+The latest measured application results are:
 
-- Each service has its own Maven module, main class, configuration, database credentials and REST API. Do not import another service's business classes or query its database.
-- The parent POM pins dependencies. The shared-service-configuration module contains shared authentication and Kafka health diagnostics only, not domain models or business logic.
-- Spring Boot does not reseed existing databases. The course, review, notifications and enrollment/assessment services run versioned Flyway migrations on startup. Coordinate schema changes and keep existing volumes.
-- The configuration server uses a classpath-based native repository under platform/configuration-server/src/main/resources/configuration. It serves only non-secret shared settings. Clients require that it is running. Rebuild and restart the config server after changing those settings, and restart clients to pick them up.
-- The gateway preserves the original API paths. Specific routes for enrolled courses, assessments, content, reviews and admin functions take precedence over general course routes. Inspect read-only routing with curl http://localhost:8080/actuator/gateway/routes. The original frontend's /api/curricula reference had no matching Project 2 backend controller and is not implemented by this foundation.
-- The eight Kafka application topics and matching .DLT topics are named in infrastructure/kafka/create-development-topics.sh (three partitions, replication factor one). Keep the established spellings, including enrollment in those topic names. The local broker uses KRaft with no ZooKeeper. Use the shared string serializers for JSON event envelopes. Service-owned outboxes relay Kafka events. Enrollment validates courses through the saga; course content and reporting consume the relevant events.
-- Spring Security validates RS256 JWT signatures via the identity service's public JWKS, issuer http://127.0.0.1:8081, and audience lms-api. Tokens use the original STUDENT, TEACHER and ADMIN role values in a roles array, email as the authenticated principal, a string subject user ID, and the team’s existing demo token lifetime. Only identity receives the private signing key when launching applications; its configured JwtEncoder is available for the identity developer to use after validating real credentials.
-- The gateway and services accept Authorization: Bearer tokens or the original HttpOnly access_token cookie. Protected API requests require authentication, admin paths require ADMIN, and method security is enabled for service-specific roles and ownership checks. Unsafe browser/cookie requests require a trusted local frontend/gateway origin (Origin or Referer); do not remove this protection. A manual browser-auth POST must include a trusted Origin. Identity provides login, registration, token issuance and refresh/revocation; each service enforces its own domain authorization. The verification utility is not a login API and does not represent a real user.
-- Development health endpoints, synthetic-authentication diagnostics, local HTTP, unauthenticated loopback configuration server, single-broker Kafka without TLS, and local RSA keys are development-only. Remove/restrict diagnostic routes, use appropriate production authentication, TLS, secret management, key rotation and broker security before any future deployment. No cloud or external model provider is used. Assessment sample-question drafting produces local development examples, not actual AI output.
+| Area | Line coverage | Branch coverage |
+| --- | ---: | ---: |
+| Entire frontend | 98.69% | 95.97% |
+| Project 4 Python | 99.86% | 98.73% |
 
-Original Java source under backend/ and Project 2 documents under docs/ are migration references. Do not run the obsolete monolithic application or separately import the old shared-database SQL/Mongo scripts.
+See [verification results](project4/verification/RESULTS.md), including the new launcher and chatbot checks. The original Java coverage gate and live Ollama checks still need to be run on a real configured laptop. Test logs go to `.local-development/project4-verification/` and `.local-development/final-integration-verification/`. The frontend HTML report is `frontend/coverage/index.html`.
 
-## Troubleshooting
+## 5. Stop the app or fix common issues
 
-- Check .local-development/logs/<application-name>.log for a local Java startup failure; check docker compose logs from infrastructure/docker for database or Kafka failures. The local launcher stops only its own child processes on failure.
-- If config import fails, start configuration-server first. If JWT validation fails, ensure identity-service is running and local public/private keys are present.
-- If the browser reports Axios "Unsupported protocol c:", `VITE_API_URL` is being read as a Windows filesystem path instead of an API URL. Set it to `/api` (or an absolute HTTP(S) URL) and restart Vite; the frontend warns and falls back to `/api` for invalid values.
-- Never commit .env files, local signing keys, or logs. Docker Compose has already interpreted the database values; do not source its .env as a shell script.
-- If a port is occupied, stop the previous process before starting another. Do not change shared port assignments without coordinating.
-- Only for an intentional, disposable test reset: stop Spring Boot and the frontend, then from infrastructure/docker run docker compose down --volumes. This deletes all three local Docker data volumes, including databases and Kafka data. The next startup reseeds empty databases. Back up anything valuable first; this is never part of normal daily startup.
+- **Stop quick setup:** press Ctrl+C in its terminal. It stops the applications it started. For separate terminals, stop each with Ctrl+C. Docker and saved data are kept.
+- **Stop Docker without deleting data:**
 
-## Project demonstration
+  **macOS — Terminal / Windows — Git Bash**
+  ```bash
+  cd infrastructure/docker
+  docker compose down
+  cd ../..
+  ```
 
-Use separate terminals so individual services can be stopped without affecting the rest.
-From the project root, start Docker and package the applications:
+- **A port is already in use:** stop the earlier Project 3 or 4 process, then retry.
+- **Database passwords are missing or incorrect:** reuse the original `infrastructure/docker/.env` for existing volumes. Never delete volumes to fix a password issue.
+- **Service does not start:** check `.local-development/logs/` (quick setup) or the service's own terminal (individual scripts). Make sure Docker and the configuration server are running.
+- **Chatbot does not answer:** check that Ollama is running, the models are downloaded and the selected course has indexed documents. A small local model may abstain even on relevant material. Try the question again or use the offline mode to isolate model issues.
+- **Live verification fails:** read the failing check. If you changed or removed the original seed accounts/courses, tests based on those records may fail even when the services are healthy. Use the individual scripts to debug.
+- **On Windows:** use Git Bash, not WSL, and install Python 3.12 with the Windows launcher. The new scripts handle the known Git Bash container-path and Python-command issues.
 
-    bash scripts/start-development-environment.sh
-    bash ./mvnw clean install
+The setup never removes database volumes, local keys or assistant documents. Do not run the old Project 2 monolith on port 8080.
 
-Start the configuration server and Identity first, wait for each to become healthy, then start the rest, one command per terminal:
+## 6. Project 4 team modules
 
-    bash scripts/Project_Demo/configuration-server.sh
-    bash scripts/Project_Demo/identity-service.sh
-    bash scripts/Project_Demo/course-service.sh
-    bash scripts/Project_Demo/content-service.sh
-    bash scripts/Project_Demo/enrollment-assessment-service.sh
-    bash scripts/Project_Demo/review-service.sh
-    bash scripts/Project_Demo/notification-reporting-service.sh
-    bash scripts/Project_Demo/api-gateway.sh
-    bash scripts/Project_Demo/frontend.sh
+| Folder | Responsibility |
+| --- | --- |
+| `project4/module1_ingestion/` | Read and index approved documents |
+| `project4/module2_embeddings/` | Break documents into searchable pieces and create embeddings |
+| `project4/module3_retrieval/` | Store documents and find relevant evidence |
+| `project4/module4_rag/` | Create grounded answers and citations |
+| `project4/module5_api/` | Chatbot API and frontend connection |
+| `project4/module6_evaluation/` | LMS permissions, evaluation and monitoring |
 
-For frontend dependencies, run `npm ci` in frontend before its first launch.
-Use Ctrl+C in just the terminal for the service you want to demonstrate failing. Run
-that same launcher again to restore it. Do not run start-local-applications.sh alongside
-these individual launchers (the ports would conflict). Stopping a service does not
-remove Docker data; functions depending on that service may become unavailable.
-
-Verify the integrated gateway APIs using `bash scripts/verify-final-live.sh` after all
-services are healthy. For an initial untouched seed install only, use
-`bash scripts/verify-initial-database-data.sh` as well. Once demo data is changed,
-the exact initial counts naturally differ.
-
-## Project 4 — local AI Knowledge Assistant
-
-Project 4 adds a Python/FastAPI RAG application on local port 8087, routed through the existing gateway, with six independently owned modules. The original P3 setup and service ownership remain unchanged. Follow [Project 4 setup, module ownership and testing](project4/README.md) for Windows/macOS instructions, optional fully local Ollama models and honest coverage gates. No cloud account or paid API is required.
-
-The strict whole-frontend coverage gate now passes (98.69% lines, 95.97% branches); see [verification results](project4/verification/RESULTS.md). For a new free private team GitHub repository, open the [screenshot walkthrough](docs/Project4-GitHub-Setup.html).
+Each module remains in its own folder. For deeper technical details, see the [Project 4 developer guide](project4/README.md) and the [Project 3 reference](docs/Project3-Reference.md).

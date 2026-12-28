@@ -8,7 +8,7 @@ Each teammate runs their **own independent** environment, just as in Project 3. 
 
 ### 1. Start Project 3
 
-Read the repository's original README and complete its existing Docker database password setup, build and launch steps. The gateway must be healthy at `http://127.0.0.1:8080`. The LMS identity service must have its ordinary local RSA key pair and P3 user records. Use JDK 25, Java/Maven wrapper and Docker Desktop/Engine as in P3.
+The recommended way to start everything is now the [main README](../README.md), which includes numbered scripts and a one-command launcher. The following is the older manual setup for developers who need it. Complete the Docker, build and launch steps in the [Project 3 reference](../docs/Project3-Reference.md). The gateway must be healthy at `http://127.0.0.1:8080`. The LMS identity service must have its ordinary local RSA key pair and P3 user records. Use JDK 25, Java/Maven wrapper and Docker Desktop/Engine as in P3.
 
 If P3 was already running from before this change, rebuild and restart its **gateway** so the new route is registered. Re-run the normal verification with the actual Project 3 dependencies.
 

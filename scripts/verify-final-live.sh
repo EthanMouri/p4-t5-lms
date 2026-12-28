@@ -6,7 +6,7 @@ cd "$root"
 bash scripts/verify-local-microservices.sh
 bash scripts/verify-local-api-gateway.sh
 bash scripts/verify-local-authentication.sh
-python3 - <<'PY'
+"${LMS_PYTHON:-python3}" - <<'PY'
 import os, json, urllib.request, urllib.error, http.cookiejar
 base='http://127.0.0.1:8080'
 origin='http://localhost:5173'

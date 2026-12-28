@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-for tool in docker java python3 curl node npm; do command -v "$tool" >/dev/null || fail "Missing $tool"; done
+for tool in docker java "${LMS_PYTHON:-python3}" curl node npm; do command -v "$tool" >/dev/null || fail "Missing $tool"; done
 java -version 2>&1 | grep -Eq 'version "25([."-]|$)' || fail "Select Java 25 first."
 [[ -f infrastructure/docker/.env ]] || fail "Complete the existing development .env first."
 for port in 8080 8081 8082 8083 8084 8085 8086 8888; do
@@ -40,7 +40,7 @@ compose exec -T mongodb /usr/local/bin/check-content-mongodb-health.sh >/dev/nul
 if [[ ! -d frontend/node_modules ]]; then (cd frontend && npm ci); fi
 
 # Isolated MySQL schema: course and enrollment write tests can never alter your normal database.
-secret() { python3 -c 'import secrets; print(secrets.token_hex(24))'; }
+secret() { "${LMS_PYTHON:-python3}" -c 'import secrets; print(secrets.token_hex(24))'; }
 test_root="$(secret)"
 export COURSE_TEST_DATABASE_PASSWORD="$(secret)"
 export ENROLLMENT_TEST_DATABASE_PASSWORD="$(secret)"
@@ -75,7 +75,7 @@ maven_status=0
 echo "Running all active backend modules and all six JaCoCo line/branch gates..."
 bash ./mvnw -fae -P"$profiles" clean verify 2>&1 | tee "$logdir/maven.log" || maven_status=$?
 coverage_status=0
-python3 - "$logdir" <<'PY' || coverage_status=$?
+"${LMS_PYTHON:-python3}" - "$logdir" <<'PY' || coverage_status=$?
 from pathlib import Path
 import sys,xml.etree.ElementTree as ET
 out=Path(sys.argv[1]); summary=[]; details=[]; ok=True

@@ -4,7 +4,7 @@ Measured on December 28, 2026 using Python 3.12, Node 24 / npm 11, and the pinne
 
 | Verification | Result | Lines | Branches |
 | --- | --- | ---: | ---: |
-| Project 4 Python, every module and shared contract | PASS: 80 tests | 694/695 = 99.86% | 156/158 = 98.73% |
+| Project 4 Python, every module and shared contract | PASS: 96 tests (including 16 startup verification tests) | 694/695 = 99.86% | 156/158 = 98.73% |
 | New/modified React runtime: assistant + App + DashboardPage | PASS: 24 targeted tests | 115/115 = 100.00% | 103/104 = 99.03% |
 | **Full frontend (every production TS/TSX file)** | **PASS: 177 tests; 2 existing live-service tests skipped** | **2495/2528 = 98.69%** | **2241/2335 = 95.97%** |
 | Existing frontend excluding the new assistant feature (includes App/dashboard changes) | PASS, measured from the same full-source report | 2389/2422 = 98.64% | 2143/2236 = 95.84% |
@@ -46,3 +46,20 @@ npm run coverage:strict
 ```
 
 The HTML coverage report is generated under `frontend/coverage/index.html`; the full-source summarized report and logs from the verification run are included in this directory. The verification script exits nonzero if either measured threshold or a required build/test fails.
+
+## Project 4 startup update
+
+The application source and coverage thresholds were not changed. The new numbered launchers and quick setup scripts reuse installed dependencies and existing Docker data. Verification in the Linux workspace:
+
+| Check | Result |
+| --- | --- |
+| Bash syntax, new and updated launchers | PASS |
+| Simulated quick setup, two consecutive normal-mode starts | PASS: correct startup order, synthetic live-check invocation, private database-password generation and preservation, preinstalled Python/npm reuse, exactly one pull per model, scoped shutdown |
+| Python application suite | PASS: 96 tests, 99.86% lines / 98.73% branches |
+| New live-chatbot verification helper | PASS: 16 tests, 58/58 lines and 8/8 branches (100% each) |
+| Actual offline P4 API in the test client with simulated P3 signed-cookie login, sample indexing, duplicate upload, answer, citation and student write denial | PASS |
+| Full React coverage and production build rerun | PASS: 98.69% lines / 95.97% branches |
+
+The quick-setup test replaced Docker, Java, Vite and Ollama with simulated commands. It did not actually download a model or start real P3 services. Complete live checks on macOS and Windows (including actual Ollama inference and Java 25/Docker integration) require a configured laptop. The scripts are written for macOS Terminal and Windows Git Bash; neither physical OS was available for verification here. The live script is designed to report failures instead of claiming success if a real model abstains or the existing seed data was changed. The Bash checks measure behavior/syntax, not a numerical shell-line/branch coverage percentage.
+
+The Python helper has a separate measured coverage report, because it is an operational verification tool rather than the runtime AI application. Logs: `startup-python.log` and `startup-helper-coverage.log`. The full frontend reports remain unchanged.
