@@ -15,6 +15,14 @@ describe("Project 4 API client", () => {
     post.mockResolvedValue({ data: { answer: "Java" } });
     expect(await knowledgeApi.ask("Java?", 7, "session")).toEqual({ answer: "Java" });
     expect(post).toHaveBeenCalledWith("/v1/ask", { question: "Java?", course_id: 7, session_id: "session" }, { timeout: 300000 });
+    await knowledgeApi.askContextual("Explain this", "s", 7, "lesson");
+    expect(post).toHaveBeenCalledWith("/v1/ask",{question:"Explain this",session_id:"s",automatic:true,context_course_id:7,context_lesson_id:"lesson"},{timeout:300000});
+    await knowledgeApi.conversations();
+    expect(get).toHaveBeenCalledWith("/v1/knowledge/conversations");
+    await knowledgeApi.conversation("a/b");
+    expect(get).toHaveBeenCalledWith("/v1/knowledge/conversations/a%2Fb");
+    await knowledgeApi.deleteConversation("a/b");
+    expect(remove).toHaveBeenCalledWith("/v1/knowledge/conversations/a%2Fb");
     await knowledgeApi.lessons(7);
     expect(get).toHaveBeenCalledWith("/v1/knowledge/courses/7/lessons");
     await knowledgeApi.preference(7,"a/b");

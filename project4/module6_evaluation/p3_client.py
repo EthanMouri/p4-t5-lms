@@ -1,4 +1,5 @@
 """Only use Project 3's public authenticated HTTP contracts; never read its databases."""
+import re
 import httpx
 import uuid
 import jwt
@@ -96,10 +97,10 @@ class P3Client:
             if data["id"] != lesson_id or data["courseId"] != course_id:
                 raise ValueError("Lesson identity")
             content = data["content"]
-            parts = [content["name"], *content["learningObjectives"]]
-            for field in ("description", "realWorldExample", "implementation", "practiceActivity"):
-                parts.extend(tiptap_text(content.get(field)))
-            return "\n".join(parts).encode("utf-8")
+            parts = ["# " + content["name"], "## Learning objectives", *content["learningObjectives"], "## Lesson content"]
+            for field in ("description", "realWorldExample", "implementation"):
+                parts.extend(teaching_text(content.get(field)))
+            return "\n\n".join(parts).encode("utf-8")
         except (KeyError, TypeError, AttributeError, ValueError) as exc:
             raise Problem(503, "Project 3 published lesson is invalid.") from exc
 
@@ -108,7 +109,35 @@ def tiptap_text(node):
     if isinstance(node, dict):
         if node.get("type") == "text" and isinstance(node.get("text"), str):
             return [node["text"]]
+        if node.get("type") == "codeBlock":
+            code = "".join(tiptap_text(node.get("content")))
+            language = (node.get("attrs") or {}).get("language") or ""
+            # Preserve literal line breaks/indentation. The client renders text, never HTML.
+            return [f"```{language}\n{code}\n```"]
+        if node.get("type") == "hardBreak":
+            return ["\n"]
+        if node.get("type") in ("paragraph", "heading"):
+            return ["".join(tiptap_text(node.get("content")))]
         return tiptap_text(node.get("content"))
     if isinstance(node, list):
         return [text for child in node for text in tiptap_text(child)]
     return []
+
+
+SELF_CHECK = re.compile(r"^(?:check your understanding|(?:knowledge|self)[ -]check|quiz|practice (?:activity|questions)|compare the choices|assessment)\b", re.I)
+QA_LABEL = re.compile(r"^(?:question|answer|correct answer|solution|q|a)\s*:", re.I)
+
+
+def teaching_text(node):
+    """Exclude exercise blocks before indexing, not after retrieval."""
+    if not isinstance(node, dict) or node.get("type") != "doc":
+        return tiptap_text(node)
+    parts, omit = [], False
+    for child in node.get("content", []):
+        block = tiptap_text(child)
+        label = " ".join(block).strip().replace("**", "").replace("__", "")
+        if child.get("type") == "heading":
+            omit = bool(SELF_CHECK.match(label))
+        if not omit and not QA_LABEL.match(label) and not re.match(r"^(?:for the question above|cross out (?:this|the) incorrect choice)", label, re.I):
+            parts.extend(block)
+    return parts

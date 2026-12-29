@@ -33,11 +33,14 @@ it('updates and toggles review reactions, shows pending and errors', async () =>
     expect(like()).toHaveTextContent('20');
     fireEvent.click(like());
     await waitFor(() => expect(api.putReviewReaction).toHaveBeenLastCalledWith(100, 1, 'LIKE', null));
+    await waitFor(() => expect(dislike()).not.toBeDisabled());
     fireEvent.click(dislike());
     await waitFor(() => expect(api.putReviewReaction).toHaveBeenLastCalledWith(100, 1, null, 'DISLIKE'));
+    await waitFor(() => expect(like()).not.toBeDisabled());
     vi.mocked(api.putReviewReaction).mockRejectedValueOnce(new Error('Offline')).mockRejectedValueOnce('no');
     fireEvent.click(like());
     await screen.findByText('Offline');
+    await waitFor(() => expect(like()).not.toBeDisabled());
     fireEvent.click(like());
     await screen.findByText('Could not update your reaction.');
     cleanup();

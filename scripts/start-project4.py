@@ -7,7 +7,7 @@ from pathlib import Path
 def main():
     parser = argparse.ArgumentParser(description="Start local Project 4 on 127.0.0.1:8087.")
     parser.add_argument("--offline", action="store_true", help="No AI model download; hashed retrieval + extractive answers.")
-    parser.add_argument("--llm-model", default="qwen2.5:1.5b")
+    parser.add_argument("--llm-model", default=os.getenv("P4_LLM_MODEL", "qwen2.5:7b"))
     parser.add_argument("--embedding-model", default="nomic-embed-text")
     args = parser.parse_args()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

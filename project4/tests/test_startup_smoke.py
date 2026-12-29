@@ -40,12 +40,15 @@ def clients(failure=None):
             assert smoke.NAME.encode() in request.content and b"approved" in request.content
             return httpx.Response(201, json={"id": "sample", "chunk_count": 0 if failure == "index" else 1, "model": "hash"})
         if path == "/api/v1/ask":
+            assert json.loads(request.content)["automatic"] is True
             return httpx.Response(200, json={
-                "mode": "wrong" if failure == "mode" else "extractive",
+                "session_id":"smoke", "mode": "wrong" if failure == "mode" else "extractive",
                 "grounded": failure != "abstain",
                 "answer": "wrong" if failure == "answer" else "Java prerequisites include programming fundamentals",
                 "sources": [{"document_id": "wrong" if failure == "citation" else "sample", "chunk_id": "part"}],
             })
+        if path == "/api/v1/knowledge/conversations/smoke":
+            return httpx.Response(204)
         if path == "/api/v1/documents/sample/source/part":
             return httpx.Response(200, json={"text": "wrong" if failure == "source" else "Java prerequisites include programming fundamentals"})
         raise AssertionError(path)
@@ -86,7 +89,8 @@ def test_main_exit_status(monkeypatch, ok):
     assert smoke.main() == (0 if ok else 1)
 
 
-def test_actual_offline_assistant_smoke(tmp_path):
+@pytest.mark.parametrize("enrolled", [False, True])
+def test_actual_offline_assistant_smoke(tmp_path, enrolled):
     """Use the real P4 routes, SQLite, indexing, retrieval and cookie verification."""
     from datetime import datetime, timedelta, timezone
 
@@ -103,8 +107,21 @@ def test_actual_offline_assistant_smoke(tmp_path):
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))
     jwk["kid"] = "local"
-    p3 = P3Client(httpx.Client(base_url="http://test", transport=httpx.MockTransport(
-        lambda _: httpx.Response(200, json={"keys": [jwk]}))))
+    lesson_id = "bc32af3e-70b3-4914-9eb7-625330234f3d"
+    course_title = "Java Foundations: From First Program to Learning Tracker"
+    def gateway(request):
+        path = request.url.path
+        if path.endswith("jwks.json"):
+            return httpx.Response(200, json={"keys": [jwk]})
+        if enrolled and path == "/api/classes/enrolled":
+            return httpx.Response(200, json=[{"id": 2, "title": course_title, "courseStatus": "PUBLISHED"}])
+        if enrolled and path == "/api/v1/courses/2/modules":
+            return httpx.Response(200, json={"courseId":2, "courseTitle":course_title, "assessments":{},
+                "modules":[{"name":"Collections","items":[{"kind":"lesson","title":"ArrayList and Growing Lesson Lists","lessonId":lesson_id}]}]})
+        if enrolled and path == f"/api/v1/courses/2/content/lessons/{lesson_id}":
+            return httpx.Response(200, json={"id":lesson_id,"courseId":2,"content":{"name":"ArrayList and Growing Lesson Lists","learningObjectives":["Explain Java collections."],"description":{"type":"text","text":"Java programming uses arrays and ArrayLists."}}})
+        return httpx.Response(200,json=[])
+    p3 = P3Client(httpx.Client(base_url="http://test", transport=httpx.MockTransport(gateway)))
     store = Store(tmp_path / "smoke.sqlite3")
     proxy = FastAPI()
 
@@ -136,6 +153,8 @@ def test_actual_offline_assistant_smoke(tmp_path):
         smoke.verify(admin, student)
     documents = store.list_documents(None)
     assert len(documents) == 1 and documents[0]["version"] == 1
+    if enrolled:
+        assert store.lookup(f"p3-lesson-{lesson_id}.txt",2) is not None
 
 
 def test_cli_entrypoint(monkeypatch):

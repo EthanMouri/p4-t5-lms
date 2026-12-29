@@ -9,10 +9,11 @@ export default function AssistantLauncher() {
   const { pathname } = useLocation();
   if (/(?:^|\/)assessments(?:\/|$)/i.test(pathname)) return null;
   const course = pathname.match(/^\/dashboard\/(?:courses|classes)\/(\d+)(?:\/|$)/);
-  return <Launcher key={course?.[1] ?? "general"} initialCourseId={course ? Number(course[1]) : null}/>;
+  const lesson = pathname.match(/\/lessons\/([^/]+)(?:\/edit)?$/);
+  return <Launcher initialCourseId={course ? Number(course[1]) : null} initialLessonId={lesson?.[1] ?? null}/>;
 }
 
-function Launcher({ initialCourseId }: { initialCourseId: number | null }) {
+function Launcher({ initialCourseId, initialLessonId }: { initialCourseId: number | null; initialLessonId: string | null }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
   return <div className="lms-assistant">
@@ -23,7 +24,7 @@ function Launcher({ initialCourseId }: { initialCourseId: number | null }) {
         <strong>Knowledge Assistant</strong>
         <button type="button" aria-label="Close chatbot" onClick={() => setOpen(false)}><LuX size={22}/></button>
       </div>
-      <KnowledgeAssistant initialCourseId={initialCourseId}/>
+      <KnowledgeAssistant initialCourseId={initialCourseId} initialLessonId={initialLessonId}/>
     </aside>}
     <button type="button" className="assistant-launcher" aria-label={open ? "Close assistant" : "Open assistant"}
       aria-expanded={open} aria-controls={open ? "assistant-panel" : undefined} onClick={() => { setStarted(true); setOpen(value => !value); }}>

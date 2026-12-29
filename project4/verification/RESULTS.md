@@ -1,6 +1,128 @@
 # Project 4 verification results
 
-## Latest — frontend design refresh (December 29, 2026)
+## Latest — comparison subject continuity, table formatting and timed study plans (December 29, 2026)
+
+Named comparisons now retrieve each subject separately, including Java HashSet and ArrayList from their actual published lessons. Authorized comparison-source references are stored server-side alongside the saved conversation and revalidated before follow-up retrieval; they are not displayed as citations unless used. Ordinary references and requests to transform the previous answer stay on the current topic, while explicitly named new lessons can start a new topic. Comparison drafts that omit an available subject or cite only material for the other subject are retried, then fall back to directly relevant complete excerpts when possible. The frontend renders Markdown comparison tables safely, including escaped vertical bars. Earliest upcoming assessments are selected by actual deadline, and numbered requests for time-budgeted study priorities reuse the selected module. Generated study help uses published lessons only.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (169 tests) | PASS | 99.78% | 98.80% |
+| Project 4 React feature gate (46 tests) | PASS | 100.00% | 98.08% |
+| Entire React frontend (195 passed, 2 live-only skipped) | PASS | 98.75% | 96.05% |
+| TypeScript/Vite production build | PASS | — | — |
+| Actual local Ollama output and real Java/Docker integration | Not run here | — | — |
+
+Every Python runtime file individually passed both 95% gates. New regressions index the complete published Java seed corpus with competing Python, statistics and SQL material, check HashSet/ArrayList source retrieval and selective citations, follow-up variants, separate topic changes, source revocation, actual comparison-table formatting, deadline ordering and two-hour study priorities. Model responses are controlled fixtures; these tests cannot establish the accuracy of the real local model. No paid service, new dependencies, model downloads, database reset or reindex are required. Start a new conversation after updating; old saved messages are not rewritten.
+
+Evidence: [verification output and individual gates](assistant-conversation-verification.log), [Python coverage](assistant-conversation-python-coverage.json), [P4 frontend coverage](assistant-conversation-frontend-p4-coverage.json), [full frontend coverage](assistant-conversation-frontend-all-coverage.json).
+
+## Previous — startup citation regression, follow-up continuity and deadline accuracy (December 29, 2026)
+
+Direct matches from approved global policy documents remain available even when a student is enrolled in a named course. The startup check still requires the actual indexed sample's citation and source; its integration test now also uses an enrolled student with published course material. Context-dependent questions (including comparisons, adding another element, and requests for code) stay on the last supported topic and use those authorized sources. The model retries cut-off JSON, incomplete code and clearly off-topic drafts; if it cannot produce a supported answer, the assistant supplies complete relevant excerpts when available or acknowledges the limitation. Alternative wording for overdue assessments is filtered against actual deadlines. Next-assessment study plans fit the available days, and guide outlines exclude additional generic seed filler.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (164 tests) | PASS | 99.83% | 98.67% |
+| Project 4 React feature gate (44 tests, unchanged) | PASS | 100.00% | 97.98% |
+| Entire React frontend (193 passed, 2 live-only skipped, unchanged) | PASS | 98.74% | 96.02% |
+| TypeScript/Vite production build (unchanged) | PASS | — | — |
+| Actual local Ollama output and real Java/Docker integration | Not run here | — | — |
+
+All Python runtime files pass the separate 95% line and branch gates. Tests use actual seeded Java array/ArrayList lessons, competing cross-course material, controlled model responses, actual SQLite and HTTP API routes, authenticated authorization with simulated P3 gateway, and the unmodified startup verifier. They do not establish real Ollama answer quality. No new models, dependencies, reindex or database reset required; start a fresh chat to test.
+
+Evidence: [Python test output and individual coverage gates](assistant-continuity-verification.log), [Python coverage](assistant-continuity-python-coverage.json), [prior unchanged full frontend coverage](assistant-quality-frontend-all-coverage.json).
+
+## Previous — cross-course relevance, conversation continuity and deadline-aware study planning (December 29, 2026)
+
+The assistant prioritizes authorized course names and matching lesson titles, avoids blending unrelated courses for a single-topic request, recognizes contextual scenarios/comparisons, carries small tables and code examples forward, and produces requested-length recaps from its saved supported conversation. Deadlines, overdue items, earliest-deadline ties and next-assessment study plans use actual authenticated LMS metadata. Clearly negated assessment-answer requests can still receive study help; direct assessment-question/answer requests remain refused. Lesson ingestion removes remaining embedded answer-choice comparison sections and cross-out prompts, requiring a one-time refresh of affected indexes. Basic draft guards retry obvious topic drift and SQL language/syntax mistakes; this is not a comprehensive fact-checker.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (157 tests) | PASS | 99.70% | 98.40% |
+| Project 4 React feature gate (44 tests, unchanged) | PASS | 100.00% | 97.98% |
+| Entire React frontend (193 passed, 2 live-only skipped, unchanged) | PASS | 98.74% | 96.02% |
+| TypeScript/Vite production build (unchanged) | PASS | — | — |
+| Actual local Ollama model and real Java/Docker integration | Not run here | — | — |
+
+Every Python runtime file passes the separate 95% line and branch gates. Tests include the real seeded SQL NULL and LEFT JOIN lessons, competing cross-course documents, SQL-to-photography topic changes, example continuity, three-bullet recaps, filtered deadlines, study plans, and denied content access. Model replies use controlled fixtures, not the actual local model. No paid provider, model download, new dependency or database reset is required. Start a new conversation after the automatic refresh; saved references to older affected lesson versions can become unavailable.
+
+Evidence: [Python test output](assistant-context-verification.log), [Python coverage](assistant-context-python-coverage.json), [prior unchanged full frontend coverage](assistant-quality-frontend-all-coverage.json).
+
+
+## Previous — source-safe study guides and verified arithmetic (December 29, 2026)
+
+Published-lesson imports retain teaching and worked examples but omit practice activities and embedded self-check question/answer blocks. Affected indexes refresh automatically; previous chat citations to refreshed lesson versions can become unavailable. Study-guide outlines use complete sentences from the full approved lesson and cite matching chunks. Quiz-style drafts, duplicate headings and reference lists are rejected. When the approved material specifically supports Java integer division, short original calculations and corrective examples are computed directly; other tutoring remains RAG-based. Conversation summaries skip incomplete and context-dependent filler. Schedule ties explicitly identify equally urgent deadlines.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (149 tests) | PASS | 99.80% | 98.48% |
+| Project 4 React feature gate (44 tests, unchanged from prior run) | PASS | 100.00% | 97.98% |
+| Entire React frontend (193 passed, 2 live-only skipped, unchanged from prior run) | PASS | 98.74% | 96.02% |
+| TypeScript/Vite production build (unchanged from prior run) | PASS | — | — |
+| Actual local Ollama output and real Java/Docker integration | Not run here | — | — |
+
+All Python runtime files passed both coverage thresholds. Tests use actual seeded SQL lesson content plus controlled model responses, including formatted question/answer labels, original Java calculations, repeated sections, incomplete guide statements and assessment refusal. Tests cannot guarantee all generated answers are accurate or that a paraphrased assessment question can always be recognized. No model download, paid service, new dependency or database reset is required. Start a new chat after the automatic index refresh.
+
+Evidence: [Python test output](assistant-accuracy-python.log), [Python coverage](assistant-accuracy-python-coverage.json), [prior full frontend coverage](assistant-quality-frontend-all-coverage.json).
+
+
+## Previous — focused tutoring and concise study guidance (December 29, 2026)
+
+Selects response goals for examples, causal explanations, fixes and guides. The local model receives compact previous context and candidate causal excerpts; clearly repeated model drafts are retried once, then a supported fallback or honest limitation is returned. Study guides deduplicate shared lesson paragraphs and no longer append the entire outline after a generated guide. Recaps extract distinct substantive statements from saved authorized replies. Multiple cited chunks of the same page are grouped in the frontend without discarding any source permission checks. Upcoming assessments default to the first five and explain tied deadlines; a request for all shows the complete list.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (145 tests) | PASS | 99.86% | 98.77% |
+| Project 4 React feature gate (44 tests) | PASS | 100.00% | 97.98% |
+| Entire React frontend (193 passed, 2 live-only skipped) | PASS | 98.74% | 96.02% |
+| TypeScript/Vite production build | PASS | — | — |
+| Actual local Ollama output and real Java/Docker integration | Not run here | — | — |
+
+All Python runtime files pass the individual 95% line and branch gates. Regression tests simulate a model returning the same code twice, check a causal fallback, a distinct numeric example, source grouping, duplicate study material, a concise schedule, explicit full-list requests, and non-repetitive recaps. The complete frontend suite initially encountered a race in an existing review test; the test now waits for the reaction button to become enabled before clicking again. The rerun passes and application review logic is unchanged. The real local model was not available in this environment, and controlled model replies do not establish real-model quality. Start a new conversation to test the updated model behavior. No new download, database migration, or reindex is required.
+
+Evidence: [verification output](assistant-quality-verification.log), [Python coverage](assistant-quality-python-coverage.json), [P4 frontend coverage](assistant-quality-frontend-p4-coverage.json), [full frontend coverage](assistant-quality-frontend-all-coverage.json).
+
+## Previous — conversation grounding and named study guides (December 29, 2026)
+
+Follow-up questions are resolved against the original supported topic, rather than embedded by themselves across all courses. The model sees a narrower set of relevant evidence. Conversation recaps use actual authorized saved replies without a new search or model call, and omit previously saved off-topic citations. Study-guide requests recognize exact published assessment titles, including the seeded Filtering and Missing Values — Module Challenge, and can resolve the assessment just recommended in the schedule. Assessment questions and answers remain excluded.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (139 tests) | PASS | 99.84% | 98.97% |
+| Project 4 React feature gate (43 tests) | PASS | 100% | 97.97% |
+| Entire React frontend (192 passed, 2 live-only skipped) | PASS | 98.73% | 96.02% |
+| TypeScript/Vite production build | PASS | — | — |
+| Actual local Ollama model quality and real Java/Docker integration | Not run here | — | — |
+
+All Python runtime files meet both 95% coverage thresholds. Regression tests use the reported integer division follow-ups, unrelated JavaScript/statistics/photography material, conversation recaps (including reopened chats and access revocation), exact assessment titles, and assessment refusal. The tests use controlled model responses and verify retrieval scope and backend behavior; they do not guarantee that the real language model never hallucinates. A fresh conversation is recommended for trying the fixes because the contents of older saved messages are not rewritten.
+
+Ran the full frontend/AI gate, then reran Python after the final saved-chat refinements. No new model, paid service, dependency, database migration or index rebuild was introduced. Evidence: [verification log](assistant-grounding-verification.log), [Python coverage](assistant-grounding-python-coverage.json), [P4 frontend coverage](assistant-grounding-frontend-p4-coverage.json), [full frontend coverage](assistant-grounding-frontend-all-coverage.json).
+
+## Previous — contextual tutoring, assessment planning and conversations (December 29, 2026)
+
+The normal setup now selects a free local Qwen 2.5 7B chat model, with a configurable smaller model. Automatic authorized multi-course retrieval, generated Markdown explanations, schedule sorting, published-lesson study guides and durable user-owned chats are implemented. The prior scoped extractive API is retained for existing integrations.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Python application (131 tests) | PASS | 100% | 99.70% |
+| Project 4 React feature gate (43 tests) | PASS | 100% | 97.97% |
+| Entire React frontend (192 passed, 2 live-only skipped) | PASS | 98.73% | 96.02% |
+| TypeScript/Vite production build | PASS | — | — |
+| Bash startup script syntax and Python compilation | PASS | — | — |
+| Actual local Ollama model quality, real Java/Docker integration, rendered browser review | Not run here | — | — |
+
+Each Python runtime file passes both 95% thresholds. The tests simulate semantic retrieval and local chat responses, check actual SQLite and HTTP API permissions and persistence, and cover paraphrased requests, multi-part questions, code whitespace, assessment ordering, study guides, cross-user/course isolation, access revocation and invalid citations. Model replies in these tests are controlled fixtures, not a benchmark of real Qwen output. The existing seeded arithmetic regression also passes in the legacy scoped mode. The startup smoke check now exercises automatic retrieval and removes only its own synthetic conversation.
+
+Full gate: `bash "scripts/project 4/12_run_tests.sh" --frontend-ai-only`. The Python suite was rerun after the final retrieval/intent adjustments. No real Ollama runtime or Java/Docker stack was available here. The authentic test on a laptop is to start normal mode, ask the example prompts in the main README, and verify that the answers and citations are correct. The chatbot refuses explicit assessment answer/key/question requests and never retrieves assessment questions; it is not a lockdown browser or a guarantee that a paraphrased copied question is recognizable as an assessment question.
+
+Old sessions saved only a few questions temporarily; new full chat histories are stored locally going forward. Lesson extraction preserves Markdown/code structure, so existing published lesson indexes refresh once. No database volume deletion or paid provider is required.
+
+Evidence: [full verification](contextual-assistant-verification.log), [final Python rerun](contextual-assistant-python-rerun.log), [Python coverage](contextual-assistant-python-coverage.json), [P4 frontend coverage](contextual-assistant-frontend-p4-coverage.json), [full frontend coverage](contextual-assistant-frontend-all-coverage.json).
+
+---
+
+
+## Frontend design refresh (December 29, 2026)
 
 The design refresh preserves all routes, content, permissions, assessment and chatbot behavior. Changes are scoped to styles, presentation markup and documentation. No new runtime dependency or paid service was added.
 

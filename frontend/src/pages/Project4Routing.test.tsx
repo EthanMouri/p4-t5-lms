@@ -6,7 +6,7 @@ import AssistantLauncher from "../features/knowledgeAssistant/AssistantLauncher"
 import { AuthContext } from "../interfaces/AuthContextType";
 import type { User } from "../interfaces/User";
 vi.mock("../features/knowledgeAssistant/knowledgeApi",()=>({
-  knowledgeApi:{courses:vi.fn().mockResolvedValue([{id:7,title:"Java"}]),documents:vi.fn().mockResolvedValue([])},
+  knowledgeApi:{courses:vi.fn().mockResolvedValue([{id:7,title:"Java"}]),documents:vi.fn().mockResolvedValue([]),conversations:vi.fn().mockResolvedValue([])},
   errorMessage:()=> "Unavailable",
 }));
 const user:User={userId:1,email:"student@example.test",firstName:"A",lastName:"B",role:"STUDENT"};
@@ -21,7 +21,7 @@ it("uses the corner button as the only assistant entrance and closes the sidebar
   fireEvent.click(screen.getByRole("button",{name:"Open assistant"}));
   const panel=await screen.findByRole("dialog",{name:"Knowledge Assistant"});
   expect(screen.getByRole("button",{name:"Ask"})).toBeDisabled();
-  await screen.findByRole("option",{name:"Java"});
+  await screen.findByText("How can I help?");
   fireEvent.keyDown(panel,{key:"Escape"});
   expect(screen.queryByRole("dialog")).toBeNull();
   fireEvent.click(screen.getByRole("button",{name:"Open assistant"}));
@@ -39,7 +39,7 @@ it("automatically scopes to a course and unmounts the assistant during assessmen
   }
   shell(<Navigation/>,"/dashboard/courses/7/lessons/l");
   fireEvent.click(screen.getByRole("button",{name:"Open assistant"}));
-  await waitFor(()=>expect(screen.getByLabelText("Course")).toHaveValue("7"));
+  await waitFor(()=>expect(screen.queryByLabelText("Manage course")).toBeNull());
   fireEvent.keyDown(screen.getByRole("dialog"),{key:"Enter"});
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button",{name:"Assessment"}));

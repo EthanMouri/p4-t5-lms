@@ -37,11 +37,11 @@ You do not need to activate the virtual environment. Do not add the virtual envi
 **Recommended: fully local neural RAG.** Install the free Ollama desktop application for your OS, start Ollama (its local API should be listening on port 11434), then run:
 
 ```text
-ollama pull qwen2.5:1.5b
+ollama pull qwen2.5:7b
 ollama pull nomic-embed-text
 ```
 
-These models require disk space and RAM; performance is hardware-dependent. You can use a larger local chat model if your laptop supports it. No hosted API/model credentials are used.
+These models require disk space and RAM; performance is hardware-dependent. Use `qwen2.5:3b` with `P4_LLM_MODEL=qwen2.5:3b` in the startup script if memory is limited. No hosted API/model credentials are used.
 
 Start Project 4 in another terminal.
 
@@ -87,13 +87,11 @@ Visit `http://localhost:5173`, sign in using an existing P3 account and click th
 
 ### 5. Demonstrate the system
 
-1. Sign in as a P3 administrator. Select **General LMS knowledge**, select an approved training document, check the approval box, then **Index document**.
-2. For a safe example, upload `project4/examples/training-policy.md` (synthetic demonstration content, NOT actual Revature policy). Ask "Java prerequisites?" and open the citation.
-3. Ask "Who discovered quantum entanglement?" The offline mode should abstain. In neural mode the model must select real retrieved excerpts; fabricated chunk IDs and quotes are discarded.
-4. Sign in as a course-owning teacher or administrator and select a course. Published lessons are indexed by default. Open **Assistant settings** to exclude or re-enable individual lessons, or upload approved course documents. The sample `project4/examples/java-course.txt` can be used for a controlled demo.
-5. A student enrolled in that published course can ask course-specific questions and open citations. A student not enrolled in, or a teacher not owning, the course cannot access that course's evidence. Global documents remain available to authenticated users.
-6. When publishing, choose whether the assistant may index the lesson. Existing published lessons are indexed by step 11 of startup. Publishing schedules indexing, and asking refreshes the selected course’s published snapshots, excluding disabled lessons. Old or inaccessible citations are rejected. A manager may change the preference independently in Assistant settings; only published teaching material can be used.
-7. Start a new conversation when switching courses/accounts, or when a session expires. Documents are local to this laptop; the same sample content must be indexed on each teammate's machine.
+1. Sign in as a student, open the robot button and ask about a topic in an enrolled course, using your own words. No course-selection control is needed for questions.
+2. Ask for an example, a module summary, upcoming assessments, or a study guide for a named assessment. Live published module/assessment metadata is used to find study topics and due dates; questions and answer keys are never requested from the assessment service.
+3. Open citations and use **Chat history** to resume a conversation or delete it. Unsupported questions are declined.
+4. Teachers and admins manage indexing in **Assistant settings**. Select a course there only to change indexing preferences or add approved documents. Only admins manage general documents.
+5. Existing published lessons are synchronized during setup; updated snapshots are refreshed automatically. General approved policies are included in automatic retrieval. Old conversations from the prior version were not stored in full and cannot be restored.
 
 ## Six module folders and ownership
 
@@ -104,7 +102,7 @@ All new Python business code is in six independently replaceable packages, with 
 | M1 | `module1_ingestion/` | `extract(name, raw)`; `Ingestion.upload(...)`, `reindex(...)`. Validate PDF/Markdown/TXT/HTML, extract pages, content checksum, duplicate/version management, approved upload indexing. |
 | M2 | `module2_embeddings/` | `chunk_pages`, `terms`, `HashEmbedder`, `OllamaEmbedder`. Stable chunk IDs, overlap, embeddings and versioned model identity. |
 | M3 | `module3_retrieval/` | `Store` and `search(vector, model, course_id, ...)`. SQLite persistence; scope/model/version filters in SQL before scoring, similarity ranking, current-source lookup, audit records. |
-| M4 | `module4_rag/` | `RAG.ask`, `Sessions`, `ExtractiveAnswer`, `OllamaAnswer`. LangChain prompt/runnable for local Ollama, context, exact quote verification, source citations, abstention and controlled history. |
+| M4 | `module4_rag/` | `ContextAssistant.ask`, `Conversations`, `ExtractiveAnswer`, `OllamaAnswer`. Automatic authorized retrieval, explanations, study guides, schedule, validated source IDs and persistent history; legacy scoped extractive contract retained for existing integrations. |
 | M5 | `module5_api/` | `create_app`, `local_app`, rate limit, request validation, endpoints, error mapping, authentication header/cookie boundary and Swagger. React integration lives in P3's established `frontend/src/features/knowledgeAssistant/` feature folder; the route and publishing attachments are in `App.tsx`, `ProtectedRoute.tsx`, `DashboardPage.tsx` and the existing lesson editor. |
 | M6 | `module6_evaluation/` | `P3Client`, metrics, `questions.json`, Prometheus/Grafana configs. Real HTTP contracts, signed identity, current course authorization, published lesson extraction, evaluation cases. |
 
@@ -113,11 +111,11 @@ Shared automated integration tests are in `project4/tests`. To replace one modul
 ## Data, permissions and endpoints
 
 - Project 3 remains the source of identity and authorization. P4 uses current P3 JWTs, verifies RS256 signatures via the actual gateway JWKS, issuer `http://127.0.0.1:8081`, audience `lms-api`, numeric user ID and the same STUDENT / TEACHER / ADMIN role claims. Cookie-based requests use the exact P3 local Origin/Referer policy. Browser code continues to use the original cookie-authenticated Axios client and refresh interceptor.
-- Course scope is checked through P3's actual published course-modules endpoint, which checks ownership, enrollment and published status. The browser can select a course but cannot assign its permissions. Administrators can index global content. Course-owning teachers and administrators can approve course-scoped sources. All readers must have current P3 access. Learner-private data, assessments, correct-answer keys, practice solutions, draft lessons, grades, rosters and completion data are not imported.
+- Course scope is checked through P3's actual published course-modules endpoint, which checks ownership, enrollment and published status. The server derives all accessible courses from P3. Current-page course/lesson hints affect relevance only, never authorization. Administrators can index global content. Course-owning teachers and administrators can approve course-scoped sources. All readers must have current P3 access. Assessment question banks, correct-answer keys, practice solutions, draft lessons, grades and rosters are never imported. Only the authenticated user's safe assessment summary metadata is read for schedule/study-guide requests.
 - Published P3 lessons are synchronized against live authorized content before retrieval. Automatic indexing is enabled unless an authorized teacher or admin explicitly opts out. Opting out deletes the indexed lesson and prevents concurrent indexing from restoring it. The SQLite preference also applies to future publications. A new lesson with indexing disabled is saved as a draft before the preference is stored and the lesson published; a failed opt-out does not expose the new lesson.
-- Local SQLite database: `.local-development/project4/rag.sqlite3` (not committed). Tables: documents (source/version/checksum/content/model), chunks (page/text/normalized vectors), sessions (bound to user and course, last 3 questions, 30-minute expiry), audit (actor/action/resource), lesson_indexing (course/lesson preference). Original uploaded bytes are private within this P4 database; no direct object keys or raw download routes. SQLite exact similarity search is adequate for a classroom-sized corpus; not a distributed vector database. User questions are not written to request logs, but bounded local conversation history is saved, with expired rows cleaned on new requests.
+- Local SQLite database: `.local-development/project4/rag.sqlite3` (not committed). Documents, chunks, indexing preferences and audit remain unchanged; `conversations` and `conversation_turns` store new full chats per authenticated user. The database adds these tables automatically without deleting existing data. Old legacy sessions only stored a few questions temporarily, not answers. History is checked against current course access and document versions before it is returned to the user or used as model context. Delete chats through the sidebar.
 - Only explicitly approved 5 MB or smaller PDF (text layer, not OCR), Markdown, TXT and HTML sources are accepted. HTML is reduced to visible text; no scripts run, no links fetched, no original content executed. File type/signature and size limits are checked; there is no antivirus integration, so upload only trusted teaching documents and keep the laptop's own antivirus enabled. Processing is synchronous in a request, with atomic activation after successful extraction and embedding. It does not require a queue or separate worker process. Duplicate same-name/scope unchanged documents skip re-embedding. A failed reindex preserves the previous active version.
-- Both modes split explicit multi-part questions (up to five parts) and retrieve each part independently. Retrieval combines vector similarity with targeted word matches over authorized chunks. Relevant complete excerpts are shortlisted before the local model sees them. The model may select only those excerpts, and source IDs and exact wording are checked against the stored lesson. If the model omits the best matching fact or selects irrelevant text, the app uses the highest-ranked verified excerpt rather than returning an unrelated quote. Unanswered parts explicitly abstain. A course source takes priority over an equally relevant global source; global policy remains usable for relevant policy questions. The system is still extractive and conservative: it can abstain when a question is phrased very differently from its sources. The offline mode uses the same passage gate but no neural model. Neither mode is an agent that changes LMS records.
+- The contextual tutor blends semantic similarity with lexical relevance across authorized indexed sources, retaining full passages with whitespace and code. It uses current lesson/module context, resolves follow-up questions using recent accessible history, and requests a concise Markdown explanation with source IDs from the local model. Citations must refer to current retrieved chunks. The model may still make mistakes; sources are available to verify its claims. Offline mode uses deterministic extractive responses plus schedule and study-guide logic rather than a language model. The old scoped quote-only endpoint behavior remains for legacy clients; the frontend always uses the contextual mode.
 - Local API has per-user request limits (30 asks/min, 15 document operations/min), schema and status validation, request identifiers and generic internal errors. All protected routes authenticate independently even behind the gateway. No provider API keys or secrets in the browser. Localhost is the only deployment target.
 
 | Method | Route | Description |
@@ -129,7 +127,9 @@ Shared automated integration tests are in `project4/tests`. To replace one modul
 | GET/PUT | `/api/v1/knowledge/courses/{course_id}/lessons/{lesson_id}/indexing` | Manager reads/changes saved indexing preference, including drafts |
 | POST | `/api/v1/knowledge/courses/{course_id}/lessons/{lesson_id}/sync` | Manager refreshes a published enabled lesson; unchanged versions are reused |
 | POST | `/api/v1/knowledge/import-lesson` | Legacy manual import, respects opt-outs |
-| POST | `/api/v1/ask` | Question, optional course/session; answer, citations, grounded, mode |
+| POST | `/api/v1/ask` | Set `automatic: true`, optional current page hints and session ID; answer, citations and mode |
+| GET | `/api/v1/knowledge/conversations` | Current user’s saved chat list |
+| GET/DELETE | `/api/v1/knowledge/conversations/{id}` | Resume or delete current user’s chat |
 | POST | `/api/v1/documents` | Multipart file, optional course ID, explicit approval |
 | GET | `/api/v1/documents` | Authorized documents in general/selected course scope |
 | GET | `/api/v1/documents/{id}` | Authorized metadata, indexed version and chunk count |

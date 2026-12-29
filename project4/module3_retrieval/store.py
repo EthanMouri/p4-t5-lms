@@ -27,6 +27,14 @@ CREATE TABLE IF NOT EXISTS lesson_indexing (
   course_id INTEGER NOT NULL, lesson_id TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
   PRIMARY KEY(course_id, lesson_id)
 );
+CREATE TABLE IF NOT EXISTS conversations (
+  id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL, updated REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS conversation_turns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  question TEXT NOT NULL, response TEXT NOT NULL, course_ids TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS conversations_owner ON conversations(user_id, updated);
 CREATE TABLE IF NOT EXISTS audit (
   actor INTEGER NOT NULL, action TEXT NOT NULL, resource TEXT NOT NULL, occurred TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -145,6 +153,45 @@ class Store:
                 ranked.append((overlap, self._evidence(row, score)))
         ranked.sort(key=lambda item: (-item[0], -item[1].score, item[1].chunk.id))
         return [evidence for _, evidence in ranked[:top_k]]
+
+    def search_accessible(self, vector, model, course_ids, lesson_keys, keywords=(), preferred=None, top_k=18, title_affinity=None):
+        """Apply authorized course and published lesson filters in SQL, before reading text."""
+        with self.connection() as db:
+            rows = db.execute("""SELECT c.*,d.name,d.course_id,d.lesson_id FROM chunks c JOIN documents d ON d.id=c.document_id
+                WHERE (d.course_id IS NULL OR d.course_id IN (SELECT value FROM json_each(?)))
+                AND d.model=? AND d.version=c.version
+                AND (d.lesson_id IS NULL OR
+                  (d.course_id || ':' || d.lesson_id) IN (SELECT value FROM json_each(?)))
+                AND NOT EXISTS (SELECT 1 FROM lesson_indexing l WHERE l.course_id=d.course_id
+                  AND l.lesson_id=d.lesson_id AND l.enabled=0)""",
+                (json.dumps(list(course_ids)), model, json.dumps(list(lesson_keys)))).fetchall()
+        ranked = []
+        words = set(keywords)
+        title_affinity = title_affinity or {}
+        for row in rows:
+            candidate = json.loads(row["vector"])
+            if len(candidate) != len(vector):
+                continue
+            score = sum(a*b for a,b in zip(vector,candidate))
+            if not math.isfinite(score):
+                continue
+            overlap = len(words.intersection(terms(row["text"])))
+            # Blend semantic and lexical relevance; never require exact wording.
+            rank = score + .14 * min(overlap, 6) + (.13 if row["course_id"] == preferred else 0)
+            rank += .45 * title_affinity.get(f"{row['course_id']}:{row['lesson_id']}", 0)
+            if score >= .12 or overlap:
+                ranked.append((rank, self._evidence(row, score)))
+        ranked.sort(key=lambda item: (-item[0], item[1].chunk.id))
+        return [e for _, e in ranked[:top_k]]
+
+    def lesson_evidence(self, course_id, lesson_id, model):
+        with self.connection() as db:
+            rows = db.execute("""SELECT c.*,d.name,d.course_id,d.lesson_id FROM chunks c JOIN documents d ON d.id=c.document_id
+                WHERE d.course_id=? AND d.lesson_id=? AND d.model=? AND c.version=d.version
+                AND NOT EXISTS (SELECT 1 FROM lesson_indexing l WHERE l.course_id=d.course_id
+                  AND l.lesson_id=d.lesson_id AND l.enabled=0)
+                ORDER BY c.page, LENGTH(c.id), c.id""", (course_id, lesson_id, model)).fetchall()
+        return [self._evidence(row, 1.0) for row in rows]
 
     @staticmethod
     def _evidence(row, score):

@@ -51,7 +51,7 @@ if [[ "${1:-}" != --offline ]]; then
         pids+=("$!"); names+=(ollama)
         wait_for_url Ollama http://127.0.0.1:11434/api/tags "$!"
     fi
-    for model in qwen2.5:1.5b nomic-embed-text; do
+    for model in "${P4_LLM_MODEL:-qwen2.5:7b}" nomic-embed-text; do
         if ! ollama show "$model" >/dev/null 2>&1; then
             echo "Downloading $model (first run only)..."
             ollama pull "$model"

@@ -18,6 +18,7 @@ from project4.contracts import Problem
 from project4.module1_ingestion.ingestion import Ingestion, MAX_BYTES
 from project4.module2_embeddings.embedding import HashEmbedder, OllamaEmbedder
 from project4.module3_retrieval.store import Store
+from project4.module4_rag.assistant import ContextAssistant, assessment_intent, CHEAT, REFUSAL
 from project4.module4_rag.rag import ExtractiveAnswer, OllamaAnswer, RAG, Sessions
 from project4.module6_evaluation.p3_client import P3Client
 from project4.module6_evaluation.metrics import Metrics
@@ -29,6 +30,9 @@ class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1500)
     course_id: int | None = Field(default=None, gt=0)
     session_id: str | None = Field(default=None, max_length=64)
+    automatic: bool = False
+    context_course_id: int | None = Field(default=None, gt=0)
+    context_lesson_id: str | None = Field(default=None, max_length=64)
 
 class ImportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -77,6 +81,7 @@ class AnswerResponse(BaseModel):
     session_id: str
     mode: str
     request_id: str
+    kind: str | None = None
 
 class DocumentResponse(BaseModel):
     id: str
@@ -238,10 +243,36 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
         metrics.documents.labels("import").inc()
         return result
 
+    assistant = ContextAssistant(store, p3, embedder, generator, metrics, sync_lesson, current_import)
+
+    @app.get("/api/v1/knowledge/conversations")
+    def conversations(actor=Depends(principal)):
+        return assistant.conversations.list(actor)
+
+    @app.get("/api/v1/knowledge/conversations/{session_id}")
+    def conversation(session_id: str, actor=Depends(principal)):
+        result = assistant.history(actor, session_id)
+        # Authorization bookkeeping remains on the server.
+        return {**result, "messages": [{"question": turn["question"], "response": {key: value for key, value in turn["response"].items() if key != "context_sources"}}
+                                      for turn in result["messages"]]}
+
+    @app.delete("/api/v1/knowledge/conversations/{session_id}", status_code=204)
+    def delete_conversation(session_id: str, actor=Depends(principal)):
+        assistant.conversations.delete(actor, session_id)
+        return Response(status_code=204)
+
     @app.post("/api/v1/ask", response_model=AnswerResponse)
     def ask(body: AskRequest, request: Request, actor=Depends(principal)):
-        p3.require_course(actor, body.course_id)
         limiter.check(actor.user_id, "ask", 30)
+        if body.automatic:
+            return {**assistant.ask(actor, body.question, body.session_id, body.context_course_id, body.context_lesson_id),
+                    "request_id": request.state.request_id}
+        p3.require_course(actor, body.course_id)
+        if assessment_intent(body.question) and CHEAT.search(body.question):
+            sid, history = rag.sessions.load(body.session_id, actor.user_id, body.course_id)
+            rag.sessions.append(sid, actor.user_id, body.course_id, body.question, history)
+            return {"answer": REFUSAL, "sources": [], "grounded": False, "kind": "restricted",
+                    "session_id": sid, "mode": generator.mode, "request_id": request.state.request_id}
         allowed = [f'{doc["id"]}:{doc["version"]}' for doc in sync_course(actor, body.course_id)] if body.course_id is not None else []
         return {**rag.ask(actor, body.question, body.course_id, body.session_id, allowed),
                 "request_id": request.state.request_id}
@@ -324,9 +355,9 @@ def local_app():
     if mode not in ("extractive", "ollama") or embeddings not in ("hash", "ollama"):
         raise ValueError("P4_ANSWER_MODE must be extractive or ollama; P4_EMBEDDINGS must be hash or ollama.")
     p3_http = httpx.Client(base_url="http://127.0.0.1:8080", timeout=15, trust_env=False)
-    model_http = httpx.Client(base_url="http://127.0.0.1:11434", timeout=120, trust_env=False)
+    model_http = httpx.Client(base_url="http://127.0.0.1:11434", timeout=240, trust_env=False)
     embedder = (OllamaEmbedder(model_http, os.getenv("P4_EMBEDDING_MODEL", "nomic-embed-text"))
                 if embeddings == "ollama" else HashEmbedder())
-    generator = (OllamaAnswer(model_http, os.getenv("P4_LLM_MODEL", "qwen2.5:1.5b"))
+    generator = (OllamaAnswer(model_http, os.getenv("P4_LLM_MODEL", "qwen2.5:7b"))
                  if mode == "ollama" else ExtractiveAnswer())
     return create_app(Store(db), P3Client(p3_http), embedder, generator, clients=(p3_http, model_http))

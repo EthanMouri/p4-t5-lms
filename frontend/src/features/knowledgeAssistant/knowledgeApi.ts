@@ -3,10 +3,23 @@ import api from "../../api/axios";
 export interface LessonChoice { id: string; title: string; enabled: boolean }
 export interface CourseChoice { id: number; title: string }
 export interface Citation { document: string; document_id: string; version: number; page: number; chunk_id: string; course_id: number | null; lesson_id?: string | null }
-export interface Answer { answer: string; grounded: boolean; sources: Citation[]; session_id: string; mode: string }
+export interface Answer { answer: string; grounded: boolean; sources: Citation[]; session_id: string; mode: string; kind?: "learning" | "study" | "schedule" | "restricted" | "unavailable" }
 export interface DocumentInfo { id: string; name: string; course_id: number | null; version: number; state: string; model: string; chunk_count: number; lesson_id?: string | null; duplicate?: boolean }
 
+export interface Message { question: string; response: Answer }
+export interface ConversationSummary { id: string; title: string; updated: number }
+export interface Conversation extends ConversationSummary { messages: Message[] }
+
 export const knowledgeApi = {
+  async askContextual(question: string, sessionId: string | null, courseId: number | null, lessonId: string | null) {
+    return (await api.post<Answer>("/v1/ask", { question, session_id: sessionId, automatic: true,
+      context_course_id: courseId, context_lesson_id: lessonId }, { timeout: 300000 })).data;
+  },
+  async conversations() { return (await api.get<ConversationSummary[]>("/v1/knowledge/conversations")).data; },
+  async conversation(id: string) {
+    return (await api.get<Conversation>(`/v1/knowledge/conversations/${encodeURIComponent(id)}`)).data;
+  },
+  async deleteConversation(id: string) { await api.delete(`/v1/knowledge/conversations/${encodeURIComponent(id)}`); },
   async courses() { return (await api.get<CourseChoice[]>("/v1/knowledge/courses")).data; },
   async lessons(courseId: number) { return (await api.get<LessonChoice[]>(`/v1/knowledge/courses/${courseId}/lessons`)).data; },
   async preference(courseId: number, lessonId: string) {

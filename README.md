@@ -103,7 +103,14 @@ On laptops with less memory, offline mode searches and quotes documents without 
 bash "scripts/project 4/quick_set_up.sh" --offline
 ```
 
-For individual scripts, add `--offline` to steps 00 and 09 only. Normal mode uses the free local `qwen2.5:1.5b` and `nomic-embed-text` models. Switching modes refreshes lesson embeddings automatically; reindex any manually uploaded documents in the assistant.
+For individual scripts, add `--offline` to steps 00 and 09 only. Normal mode uses the free local **`qwen2.5:7b`** and `nomic-embed-text`. The stronger chat model is downloaded once. Existing models and dependencies are reused on later runs. If the 7B model is too slow or your laptop runs out of memory, use the smaller 3B model instead:
+
+**macOS — Terminal / Windows — Git Bash**
+```bash
+P4_LLM_MODEL=qwen2.5:3b bash "scripts/project 4/quick_set_up.sh"
+```
+
+Switching embedding modes refreshes lesson embeddings automatically; reindex manually uploaded documents when changing embedding mode. Changing only the chat model does not require new embeddings.
 
 ## 3. Try the LMS and chatbot
 
@@ -120,20 +127,20 @@ Original demo password: `SecureBank123!`. If you changed the demo passwords, use
 **Students**
 
 1. Open a published course or lesson. Click the circular **robot button** at the bottom right.
-2. Ask something about your lesson in the sidebar. The correct course is selected automatically from a course or lesson page.
-3. Click a citation to read the source. Multi-part questions are supported; questions without supporting material are declined.
-4. Select **General LMS knowledge** and ask **Java prerequisites?** to test the bundled fictional training policy.
-5. Open an assessment. The chatbot button and sidebar are not available on assessment pages.
+2. Ask a question. No course or lesson selection is required: the assistant searches published material you have access to. Follow-up questions keep the active topic. Named comparisons look for material about both subjects. Ask for examples, explanations, code or a comparison table.
+3. Try: “Explain integer division and why it matters,” “Give me an example,” “List the key points of this module,” or “What assessments do I have coming up?” Try “Create a study guide for Filtering and Missing Values — Module Challenge.” You can also ask which assessments have passed their deadline or are due in the next seven days, whether deadlines are tied, or request a study plan for your earliest upcoming assessment. Plans shorten to fit the deadline. Ask what to study in two hours to get a focused review of that same assessment's module. Guides use the module's published teaching material, never assessment questions or answer keys. Study guides are checked for repeated sections, question/answer pairs, and incomplete source excerpts. Ask a new named topic or say “Switch topics” to change subjects. Incomplete or clearly unsupported responses are retried.
+4. Click a citation to read its source. Click **Chat history** to reopen or delete a saved conversation; **New conversation** starts a fresh chat. Ask “Summarize everything we just discussed” for distinct key takeaways of actual previous supported replies, not a new lesson search. Existing saved replies stay as originally written; try a new conversation when testing fixes.
+5. Assessment recommendations show the next five items by default; ask “List all upcoming assessments” to see the complete list. Relevant approved global LMS documents, such as prerequisites and policies, are searched automatically. Unsupported topics may be declined. The assistant is hidden on assessment pages.
 
 **Teachers and administrators**
 
 - Existing published lessons are automatically indexed during setup.
 - When publishing a lesson, **Include this lesson in the AI assistant when published** is checked by default. Uncheck it to exclude the lesson.
-- To change the decision later, open the assistant, select the course and expand **Assistant settings**. Check or uncheck a published lesson without editing or republishing it.
-- Drafts, assessments, practice solutions and private learner records are not indexed. Excluding a lesson removes its indexed content, not the lesson itself.
-- Approved PDF, TXT, Markdown and HTML documents can still be added in Assistant settings. Only admins manage general LMS documents.
+- To change the decision later, open the assistant, expand **Assistant settings**, and select the course to manage. Check or uncheck a published lesson without editing or republishing it.
+- Drafts, assessments, practice questions, self-check answers, practice solutions and private learner records are not indexed. Excluding a lesson removes its indexed content, not the lesson itself.
+- Approved PDF, TXT, Markdown and HTML documents can still be added in Assistant settings. Only admins manage general LMS documents. Never upload assessment questions, keys or private learner data.
 
-Newly published or updated lessons are indexed automatically. Indexing preferences and the assistant's data are stored locally on each teammate's laptop.
+Newly published or updated lessons are indexed automatically. Indexing preferences, indexed documents and new chat history are stored locally on each teammate's laptop. Old versions did not save full conversations, so those cannot be recovered. The first startup after this update refreshes affected lesson indexes to remove practice questions, self-check answers and answer-choice comparison tables. Old chat citations to changed lessons may become unavailable; start a new chat to test. No database reset or new model download is required.
 
 ## 4. Run tests and check coverage
 
@@ -151,7 +158,7 @@ Run just the complete frontend and Python assistant tests:
 bash "scripts/project 4/12_run_tests.sh" --frontend-ai-only
 ```
 
-Both line and branch coverage must reach at least 95%. Latest results: frontend **98.71% lines / 95.94% branches**; AI Python **100% lines / 100% branches**. The Java/Docker live checks must still be run on a configured laptop. See [verification results](project4/verification/RESULTS.md) for the latest measurements. Test reports are saved under `.local-development/project4-verification/`; the frontend HTML report is `frontend/coverage/index.html`.
+Both line and branch coverage must reach at least 95%. Latest results: frontend **98.75% lines / 96.05% branches**; AI Python **99.78% lines / 98.80% branches**. The Java/Docker live checks must still be run on a configured laptop. See [verification results](project4/verification/RESULTS.md) for the latest measurements. Test reports are saved under `.local-development/project4-verification/`; the frontend HTML report is `frontend/coverage/index.html`.
 
 ## 5. Stop or troubleshoot
 

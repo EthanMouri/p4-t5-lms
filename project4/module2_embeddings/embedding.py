@@ -16,11 +16,15 @@ def chunk_pages(document_id: str, version: int, pages: list[Page], size=180, ove
         raise ValueError("Invalid chunk size or overlap")
     chunks = []
     for page in pages:
-        words = page.text.split()
+        words = list(re.finditer(r"\S+", page.text))
         for offset in range(0, len(words), size - overlap):
             end = min(offset + size, len(words))
+            start = words[offset].start()
+            line_start = page.text.rfind("\n", 0, start) + 1
+            if not page.text[line_start:start].strip():
+                start = line_start
             chunks.append(Chunk(f"{document_id}-v{version}-p{page.page}-c{offset}", document_id,
-                                version, " ".join(words[offset:end]), page.page))
+                                version, page.text[start:words[end-1].end()], page.page))
             if end == len(words):
                 break
     return chunks
