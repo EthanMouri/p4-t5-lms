@@ -2,7 +2,7 @@
    sit alongside the shared dashboard theme without clashing. */
 
 .curriculum-page {
-  color: #1f2937;
+  color: var(--lms-text);
 }
 
 .curriculum-header {
@@ -16,7 +16,7 @@
 
 .curriculum-subtitle {
   margin: 0.25rem 0 0;
-  color: #6b7280;
+  color: var(--lms-muted);
   max-width: 48ch;
 }
 
@@ -34,7 +34,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lms-border);
   border-radius: 0.9rem;
   overflow: hidden;
   background: #fff;
@@ -58,7 +58,7 @@
 
 .curriculum-level {
   background: rgba(255, 255, 255, 0.85);
-  color: #1f2937;
+  color: var(--lms-text);
   font-size: 0.72rem;
   font-weight: 600;
   padding: 0.15rem 0.55rem;
@@ -88,7 +88,7 @@
 
 .curriculum-desc {
   margin: 0;
-  color: #6b7280;
+  color: var(--lms-muted);
   font-size: 0.88rem;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -161,7 +161,7 @@
 
 .curriculum-course-info p {
   margin: 0.15rem 0 0;
-  color: #6b7280;
+  color: var(--lms-muted);
   font-size: 0.84rem;
 }
 
@@ -189,14 +189,14 @@
 }
 
 .curriculum-field select {
-  border: 2px solid #006494;
+  border: 2px solid var(--lms-primary);
   border-radius: 0.375rem;
   padding: 0.3rem;
   background: #f9fafb;
 }
 
 .curriculum-picker {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lms-border);
   border-radius: 0.6rem;
   padding: 0.75rem 1rem 1rem;
 }
@@ -218,7 +218,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.45rem 0.6rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lms-border);
   border-radius: 0.5rem;
   font-size: 0.88rem;
   cursor: pointer;
@@ -230,6 +230,6 @@
 }
 
 .curriculum-pick.is-selected {
-  border-color: #006494;
+  border-color: var(--lms-primary);
   background: #eff6ff;
 }

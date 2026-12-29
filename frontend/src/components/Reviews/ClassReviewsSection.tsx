@@ -25,9 +25,9 @@ export default function ClassReviewsSection({
   const [refreshKey, setRefreshKey] = useState(0);
 
   return (
-    <section aria-label="Class reviews" style={{ marginTop: 40 }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0 }}>Reviews</h2>
+    <section aria-label="Class reviews" className="class-reviews">
+      <header className="class-reviews-header">
+        <h2 >Reviews</h2>
         <ClassAverageRating key={`avg-${refreshKey}`} classId={classId} />
       </header>
 

@@ -10,7 +10,7 @@
   padding: 1rem;
   border: 0;
   background: #fff;
-  color: #051923;
+  color: var(--lms-ink);
   font-size: 0.875rem;
   line-height: 1.8;
   white-space: pre;
@@ -27,7 +27,7 @@
   line-height: inherit;
 }
 .lesson-rich-view a:focus-visible {
-  outline: 2px solid #0582ca;
+  outline: 2px solid var(--lms-blue);
   outline-offset: 3px;
 }
 .lesson-rich-view__error {

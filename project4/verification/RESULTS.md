@@ -1,6 +1,24 @@
 # Project 4 verification results
 
-## Latest — chatbot sidebar and automatic lesson indexing (December 29, 2026)
+## Latest — frontend design refresh (December 29, 2026)
+
+The design refresh preserves all routes, content, permissions, assessment and chatbot behavior. Changes are scoped to styles, presentation markup and documentation. No new runtime dependency or paid service was added.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Entire React frontend (187 passed, 2 live-only skipped) | PASS | 98.71% | 95.94% |
+| Project 4 React feature gate (38 tests) | PASS | 100% | 97.57% |
+| Project 4 Python (107 tests) | PASS | 100% | 100% |
+| TypeScript/Vite production build | PASS | — | — |
+| Desktop/mobile rendered-browser check, Java/Docker integration and real Ollama | Not run here | — | — |
+
+All application CSS references to shared LMS design tokens resolve to defined tokens. The full automated verification command was `bash "scripts/project 4/12_run_tests.sh" --frontend-ai-only`. Two tests require live services, and the local Chromium executable was unavailable for a visual browser check. Verify the new layouts with the running application on your laptop. Vite emitted the existing large-bundle size warning but the build completed.
+
+Evidence: [verification log](frontend-design-verification.log), [full frontend coverage](frontend-design-frontend-all-coverage.json), [Project 4 React coverage](frontend-design-frontend-p4-coverage.json), [Python coverage](frontend-design-python-coverage.json).
+
+---
+
+## Chatbot sidebar and automatic lesson indexing (December 29, 2026)
 
 The full frontend and Project 4 Python verification completed successfully. The production TypeScript/Vite build also passed. No existing Java business-service code or coverage thresholds changed.
 

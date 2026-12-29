@@ -1,10 +1,10 @@
 /* Native dialog supplies focus trapping; these styles match the learning pages. */
 .learning-dialog {
   width: min(460px, calc(100vw - 32px));
-  border: 1px solid #d2e2eb;
+  border: 1px solid var(--lms-border);
   border-radius: 20px;
   padding: 28px;
-  color: #051923;
+  color: var(--lms-ink);
   background: #fff;
   box-shadow: 0 24px 80px #001c3540;
   margin: auto;
@@ -31,7 +31,7 @@
 }
 .learning-dialog h2 {
   margin: 0 0 12px;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 1.6rem;
   line-height: 1.2;
   font-weight: 800;
@@ -48,7 +48,7 @@
   gap: 12px;
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid #e1eaf0;
+  border-top: 1px solid var(--lms-border);
 }
 .learning-dialog button {
   cursor: pointer;
@@ -59,6 +59,11 @@
   cursor: not-allowed;
 }
 .learning-dialog button:focus-visible {
-  outline: 3px solid #00a6fb;
+  outline: 3px solid var(--lms-accent);
   outline-offset: 3px;
 }
+
+.learning-dialog { border: 1px solid var(--lms-border); border-radius: var(--lms-radius); box-shadow: var(--lms-shadow-popover); padding: 24px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.learning-dialog h2 { font-size: 1.3rem; font-weight: 720; color: var(--lms-navy); line-height: 1.35; }
+.learning-dialog p { font-size: .9375rem; color: var(--lms-muted); }
+.learning-dialog__actions { gap: 8px; margin-top: 20px; padding-top: 16px; }

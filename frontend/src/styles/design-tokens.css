@@ -1,0 +1,69 @@
+/* LMS design system — shared by every feature, without external fonts or assets. */
+:root {
+  color-scheme: light;
+  --lms-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --lms-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The team's existing blue palette. The darker blue has sufficient contrast
+     for normal-sized white button labels; bright blue is used for emphasis. */
+  --lms-navy: #003554;
+  --lms-ink: #051923;
+  --lms-primary: #006494;
+  --lms-primary-hover: #004d75;
+  --lms-blue: #0582ca;
+  --lms-accent: #00a6fb;
+  --lms-tint: #eaf5fc;
+  --lms-tint-strong: #d8ecfa;
+  --lms-bg: #f4f7fa;
+  --lms-surface: #fff;
+  --lms-text: #192f3f;
+  --lms-muted: #536879;
+  --lms-subtle: #667b8c;
+  --lms-border: #dce5ed;
+  --lms-field-border: #bccbd7;
+  --lms-success: #187548;
+  --lms-success-bg: #e6f5eb;
+  --lms-danger: #a62030;
+  --lms-danger-bg: #fff0f1;
+  --lms-warning: #86530b;
+  --lms-warning-bg: #fff6df;
+  --lms-radius: 12px;
+  --lms-radius-sm: 8px;
+  --lms-shadow: 0 1px 3px #00355408, 0 4px 14px #00355405;
+  --lms-shadow-hover: 0 5px 20px #00355412, 0 1px 4px #0035540c;
+  --lms-shadow-popover: 0 12px 38px #00355424, 0 2px 8px #0035540a;
+  --lms-page-width: 1480px;
+  --lms-reading-width: 1080px;
+  --lms-gutter: clamp(16px, 3vw, 40px);
+  --lms-control-height: 40px;
+  --lms-heading: clamp(1.65rem, 2.2vw, 2rem);
+  --lms-h2: 1.2rem;
+  --lms-caption: .8125rem;
+  --sans: var(--lms-font);
+  --heading: var(--lms-font);
+  --mono: var(--lms-mono);
+  font: 16px/1.55 var(--lms-font);
+  font-synthesis: none;
+  background: var(--lms-bg);
+  color: var(--lms-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { margin: 0; min-width: 0; min-height: 100vh; }
+#root { min-height: 100vh; }
+*, *::before, *::after { box-sizing: border-box; }
+:where(button, input, select, textarea) { font: inherit; }
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--lms-blue);
+  outline-offset: 3px;
+}
+:where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--lms-primary);
+}
+:where(button:not(:disabled), select:not(:disabled), summary) { cursor: pointer; }
+:where(button:disabled, input:disabled, select:disabled, textarea:disabled) { cursor: not-allowed; }
+:where(button, a) { -webkit-tap-highlight-color: transparent; }
+:where(img, video, iframe) { max-width: 100%; }
+::selection { color: var(--lms-navy); background: var(--lms-tint-strong); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

@@ -197,7 +197,7 @@ return(
         <>
           <div className="course-grid">
             {visible.map((course) => (
-              <div key={course.id}>
+              <div key={course.id} className="course-grid-entry">
                 <CourseCard course={course} />
                 {role !== "student" && course.courseStatus !== "ARCHIVED" && (
                   <div className="header-actions">

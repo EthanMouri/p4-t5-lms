@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./reviews.css";
 import {
     putReviewReaction,
     type ReviewReaction,
@@ -96,28 +97,11 @@ function Review({
     }
 
     return (
-        <div
-            style={{
-                width: expandToGrid ? "100%" : "max(350px, 25vw)",
-                boxSizing: "border-box",
-                margin: "0 auto",
-                padding: "20px",
-            }}
+        <div className={`review-card-shell${expandToGrid ? " review-card-shell--expanded" : ""}`}
         >
-            <article
-                style={{
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    padding: "16px",
-                    marginBottom: "16px",
-                }}
+            <article className="review-card"
             >
-                <div
-                    style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        marginBottom: "12px",
-                    }}
+                <div className="review-card-header"
                 >
                     <strong>{review.reviewerName}</strong>
 
@@ -129,22 +113,12 @@ function Review({
                 <h2>{review.className}</h2>
                 <p>Instructor: {review.instructorName}</p>
 
-                <div
-                    style={{
-                        fontSize: "20px",
-                        color: "#f59e0b",
-                        marginBottom: "12px",
-                    }}
+                <div className="review-card-stars"
                 >
                     {renderStars(review.rating)}
                 </div>
 
-                <div
-                    style={{
-                        display: "flex",
-                        gap: "20px",
-                        marginBottom: "12px",
-                    }}
+                <div className="review-card-metrics"
                 >
                     <span>Teacher: {review.teacherScore}/5</span>
                     <span>Content: {review.contentScore}/5</span>
@@ -153,12 +127,7 @@ function Review({
 
                 <p>{review.reviewText}</p>
 
-                <div
-                    style={{
-                        display: "flex",
-                        gap: "10px",
-                        marginTop: "12px",
-                    }}
+                <div className="review-card-reactions"
                 >
                     <button
                         onClick={() => void updateReaction("LIKE")}
@@ -166,15 +135,15 @@ function Review({
                         style={{
                             backgroundColor:
                                 review.userReaction === "LIKE"
-                                    ? "#16a34a"
-                                    : "#e5e7eb",
+                                    ? "var(--lms-success)"
+                                    : "var(--lms-bg)",
                             color:
                                 review.userReaction === "LIKE"
                                     ? "white"
-                                    : "black",
+                                    : "var(--lms-text)",
                             border: "none",
                             padding: "8px 12px",
-                            borderRadius: "4px",
+                            borderRadius: "var(--lms-radius-sm)",
                             cursor: "pointer",
                         }}
                     >
@@ -187,15 +156,15 @@ function Review({
                         style={{
                             backgroundColor:
                                 review.userReaction === "DISLIKE"
-                                    ? "#dc2626"
-                                    : "#e5e7eb",
+                                    ? "var(--lms-danger)"
+                                    : "var(--lms-bg)",
                             color:
                                 review.userReaction === "DISLIKE"
                                     ? "white"
-                                    : "black",
+                                    : "var(--lms-text)",
                             border: "none",
                             padding: "8px 12px",
-                            borderRadius: "4px",
+                            borderRadius: "var(--lms-radius-sm)",
                             cursor: "pointer",
                         }}
                     >
