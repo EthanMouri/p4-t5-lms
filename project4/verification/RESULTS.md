@@ -1,4 +1,27 @@
-# Project 4 verification results — completed frontend coverage pass
+# Project 4 verification results
+
+## Latest — chatbot sidebar and automatic lesson indexing (December 29, 2026)
+
+The full frontend and Project 4 Python verification completed successfully. The production TypeScript/Vite build also passed. No existing Java business-service code or coverage thresholds changed.
+
+| Verification | Result | Line coverage | Branch coverage |
+| --- | --- | ---: | ---: |
+| Project 4 Python (107 tests) | PASS | 100% | 100% |
+| New/modified React feature and route/editor files (38 tests) | PASS | 100% | 97.57% |
+| Entire frontend (187 passed, 2 live-only skipped) | PASS | 98.71% | 95.94% |
+| New startup indexing helper (3 mocked startup tests) | PASS | 100% | 100% |
+| Production frontend build | PASS | — | — |
+| Java 25/Docker integration and real Ollama on a laptop | Not run here | — | — |
+
+New regression tests cover the floating launcher, assessment route exclusion, automatic selection of a course, originally published lesson indexing, republished lesson refresh, lesson opt-out and re-enable, current source access, manager-only preferences, interrupted indexing, draft-first opt-out before publication, and repeated startup indexing. Every Project 4 Python runtime file passed both 95% gates individually. One legacy assessment test's polling mock was corrected to reflect the most recently saved server revision, eliminating an intermittent false failure without modifying assessment runtime behavior.
+
+The startup checks process existing published lessons through the LMS API and reuse identical embeddings. Lesson preferences remain in the local SQLite database; no preindexed live database is bundled. The chatbot launcher is absent on assessment routes, but this is not a lockdown browser or system-wide anti-cheating control. Real Java/Docker integration and actual Ollama performance require a configured laptop and should be verified with the numbered scripts.
+
+Latest evidence: [full verification output](assistant-sidebar-verification.log), [Python coverage](assistant-sidebar-python-coverage.json), [modified React coverage](assistant-sidebar-frontend-p4-coverage.json), [full React coverage](assistant-sidebar-frontend-all-coverage.json).
+
+---
+
+## Earlier verification history (December 28, 2026)
 
 Measured on December 28, 2026 using Python 3.12, Node 24 / npm 11, and the pinned dependencies in an isolated Linux workspace. All verification commands completed successfully except the explicitly unrun live service checks noted below. No paid API calls or cloud infrastructure were used.
 
@@ -63,3 +86,24 @@ The application source and coverage thresholds were not changed. The new numbere
 The quick-setup test replaced Docker, Java, Vite and Ollama with simulated commands. It did not actually download a model or start real P3 services. Complete live checks on macOS and Windows (including actual Ollama inference and Java 25/Docker integration) require a configured laptop. The scripts are written for macOS Terminal and Windows Git Bash; neither physical OS was available for verification here. The live script is designed to report failures instead of claiming success if a real model abstains or the existing seed data was changed. The Bash checks measure behavior/syntax, not a numerical shell-line/branch coverage percentage.
 
 The Python helper has a separate measured coverage report, because it is an operational verification tool rather than the runtime AI application. Logs: `startup-python.log` and `startup-helper-coverage.log`. The full frontend reports remain unchanged.
+
+## RAG relevance and multi-part question correction
+
+This update responds to a real local test of the Java course's **Arithmetic and Percentage Calculations** lesson. Previously, the assistant returned a real but irrelevant password-reset quote and silently omitted the second part of a question.
+
+- The exact original published lesson is read from Project 3's existing seed in the regression tests.
+- Each explicit question is retrieved and checked separately. Hybrid lexical/vector search and a fact-bearing excerpt gate reject unrelated global policies; the best verified passage is retained when the local model returns an irrelevant or incomplete selection.
+- The neural regression uses simulated dense embeddings and Ollama responses, including the exact erroneous percentage and password-reset excerpts. The offline regression also uses the actual seeded text, SQLite, extraction, retrieval and citation pipeline.
+- The manual index button displays progress, success, and errors inline. Published lessons still need to be approved/imported; this update does not automatically index all courses.
+- No new packages, model downloads, schema migrations, or reindexing are required for previously indexed documents.
+
+| Latest verification | Result | Line | Branch |
+| --- | --- | ---: | ---: |
+| Python application (including 7 new RAG regression cases) | PASS — 103 tests | 759/760 = 99.87% | 181/182 = 99.45% |
+| New/modified frontend gate | PASS — 25 targeted tests | 120/120 = 100% | 111/112 = 99.1% |
+| Entire frontend | PASS — 178 tests, 2 existing live-service tests skipped | 2500/2533 = 98.69% | 2249/2343 = 95.98% |
+| React production build | PASS | — | — |
+
+Both changed Python modules individually achieved 100% line and branch coverage. The first full frontend run timed out on three unchanged legacy UI tests under parallel load; the test timeout is now 15 seconds and at most four workers are used. The successful full rerun preserved all existing test assertions and coverage thresholds. Real Ollama inference and P3 live integration must still be checked on the actual laptop; the local verification environment simulated those external services. Passage ranking is conservative and can still abstain on highly indirect or ambiguous questions; it is not a general-purpose language-model benchmark.
+
+See the measured JSON files and `rag-relevance-verification.log`.

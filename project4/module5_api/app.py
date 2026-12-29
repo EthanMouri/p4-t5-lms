@@ -3,6 +3,7 @@ import os
 import hashlib
 from pathlib import Path
 import time
+from threading import RLock
 from urllib.parse import urlsplit
 import uuid
 from contextlib import asynccontextmanager
@@ -51,6 +52,11 @@ class CourseChoice(BaseModel):
 class LessonChoice(BaseModel):
     id: str
     title: str
+    enabled: bool
+
+class IndexingPreference(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    enabled: bool
 
 class CitationResponse(BaseModel):
     document: str
@@ -113,6 +119,7 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
     cookie_scheme = APIKeyCookie(name="access_token", auto_error=False)
     ingestion = Ingestion(store, embedder)
     rag = RAG(store, embedder, generator, Sessions(store), metrics)
+    sync_lock = RLock()
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -168,6 +175,8 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
     def current_import(doc, actor):
         if doc["lesson_id"] is None:
             return True
+        if not store.lesson_enabled(doc["course_id"], doc["lesson_id"]):
+            return False
         try:
             current = p3.published_lesson(actor, doc["course_id"], doc["lesson_id"])
             return hashlib.sha256(current).hexdigest() == doc["checksum"]
@@ -178,7 +187,44 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
 
     @app.get("/api/v1/knowledge/courses/{course_id}/lessons", response_model=list[LessonChoice])
     def lessons(course_id: int, actor=Depends(principal)):
-        return p3.published_lessons(actor, course_id)
+        return [{**lesson, "enabled": store.lesson_enabled(course_id, lesson["id"])}
+                for lesson in p3.published_lessons(actor, course_id)]
+
+    @app.get("/api/v1/knowledge/courses/{course_id}/lessons/{lesson_id}/indexing", response_model=IndexingPreference)
+    def lesson_preference(course_id: int, lesson_id: str, actor=Depends(principal)):
+        p3.require_lesson_manager(actor, course_id, lesson_id)
+        return {"enabled": store.lesson_enabled(course_id, lesson_id)}
+
+    @app.put("/api/v1/knowledge/courses/{course_id}/lessons/{lesson_id}/indexing", response_model=IndexingPreference)
+    def set_lesson_preference(course_id: int, lesson_id: str, body: IndexingPreference, actor=Depends(principal)):
+        p3.require_lesson_manager(actor, course_id, lesson_id)
+        store.set_lesson_enabled(course_id, lesson_id, body.enabled, actor.user_id)
+        return {"enabled": body.enabled}
+
+    def sync_lesson(actor, course_id, lesson_id):
+        # Serialize embedding updates; opt-out independently deletes indexed content and
+        # Store.save prevents an in-flight embedding from restoring disabled lessons.
+        with sync_lock:
+            if not store.lesson_enabled(course_id, lesson_id):
+                return None
+            try:
+                raw = p3.published_lesson(actor, course_id, lesson_id)
+                return ingestion.upload(f"p3-lesson-{lesson_id}.txt", raw, course_id, actor.user_id,
+                                        lesson_id=lesson_id)
+            except Problem as exc:
+                if exc.status == 403 or (exc.status in (404, 409) and not store.lesson_enabled(course_id, lesson_id)):
+                    return None
+                raise
+
+    @app.post("/api/v1/knowledge/courses/{course_id}/lessons/{lesson_id}/sync", response_model=DocumentResponse | None)
+    def sync_one(course_id: int, lesson_id: str, actor=Depends(principal)):
+        p3.require_course(actor, course_id, manage=True)
+        return sync_lesson(actor, course_id, lesson_id)
+
+    def sync_course(actor, course_id):
+        return [doc for lesson in p3.published_lessons(actor, course_id, manage=False)
+                if (doc := sync_lesson(actor, course_id, lesson["id"])) is not None]
+
 
     @app.post("/api/v1/knowledge/import-lesson", status_code=201, response_model=DocumentResponse)
     def import_lesson(body: ImportRequest, actor=Depends(principal)):
@@ -186,9 +232,9 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
         limiter.check(actor.user_id, "document", 15)
         if not body.approved:
             raise Problem(400, "Confirm approved training content.")
-        raw = p3.published_lesson(actor, body.course_id, body.lesson_id)
-        result = ingestion.upload(f"p3-lesson-{body.lesson_id}.txt", raw, body.course_id, actor.user_id,
-                                  lesson_id=body.lesson_id)
+        result = sync_lesson(actor, body.course_id, body.lesson_id)
+        if result is None:
+            raise Problem(409, "Lesson is disabled or not published.")
         metrics.documents.labels("import").inc()
         return result
 
@@ -196,8 +242,7 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
     def ask(body: AskRequest, request: Request, actor=Depends(principal)):
         p3.require_course(actor, body.course_id)
         limiter.check(actor.user_id, "ask", 30)
-        allowed = [f'{doc["id"]}:{doc["version"]}' for doc in store.list_documents(body.course_id)
-                   if doc["lesson_id"] is not None and current_import(doc, actor)]
+        allowed = [f'{doc["id"]}:{doc["version"]}' for doc in sync_course(actor, body.course_id)] if body.course_id is not None else []
         return {**rag.ask(actor, body.question, body.course_id, body.session_id, allowed),
                 "request_id": request.state.request_id}
 
@@ -248,8 +293,11 @@ def create_app(store, p3, embedder, generator, metrics=None, clients=()):
 
     @app.delete("/api/v1/documents/{doc_id}", status_code=204)
     def delete(doc_id: str, actor=Depends(principal)):
-        permitted(doc_id, actor, manage=True)
-        store.remove(doc_id, actor.user_id)
+        doc = permitted(doc_id, actor, manage=True)
+        if doc["lesson_id"] is not None:
+            store.set_lesson_enabled(doc["course_id"], doc["lesson_id"], False, actor.user_id)
+        else:
+            store.remove(doc_id, actor.user_id)
         metrics.documents.labels("delete").inc()
         return Response(status_code=204)
 

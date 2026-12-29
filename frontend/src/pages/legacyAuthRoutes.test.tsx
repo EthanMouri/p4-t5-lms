@@ -67,7 +67,8 @@ it("protects knowledge route and redirects guests without fetching assistant dat
 it("shows role-appropriate dashboard links and signs out only after success",async()=>{
   const route=showRoute("/dashboard/knowledge",user);
   expect(screen.getByText("Assistant content")).toBeInTheDocument();
-  expect(screen.getByRole("link",{name:"Knowledge Assistant"})).toHaveAttribute("href","/dashboard/knowledge");
+  expect(screen.queryByRole("link",{name:"Knowledge Assistant"})).toBeNull();
+  expect(screen.getByRole("button",{name:"Open assistant"})).toBeInTheDocument();
   expect(screen.getByRole("link",{name:"Classes"})).toBeInTheDocument();
   expect(screen.getByRole("link",{name:"Todo List"})).toBeInTheDocument();
   a.logout.mockRejectedValueOnce(new Error("offline"));

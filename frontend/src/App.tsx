@@ -32,7 +32,7 @@ import Login from "./pages/Login";
 import CourseModulesPage from "./pages/Modules/CourseModulesPage";
 import NotifcationsPage from "./pages/NotificationsPage";
 import Register from "./pages/Register";
-import KnowledgeAssistant from "./features/knowledgeAssistant/KnowledgeAssistant";
+
 
 function App() {
   return (
@@ -46,7 +46,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<DashboardPage />}>
           <Route index element={<CourseManager />} />
-          <Route path="knowledge" element={<KnowledgeAssistant />} />
+          <Route path="knowledge" element={<Navigate to="/dashboard" replace />} />
           <Route path="enrollment" element={<EnrollmentPage />} />
           <Route path="enrollment/:courseId" element={<CourseDetailsPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />

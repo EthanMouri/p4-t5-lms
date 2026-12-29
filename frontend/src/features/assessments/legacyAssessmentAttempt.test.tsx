@@ -14,7 +14,13 @@ beforeEach(() => { vi.resetAllMocks(); Object.defineProperty(HTMLDialogElement.p
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 it('queues answer changes by revision and submits only confirmed answers', async () => {
     let resolve!: (a: Attempt) => void;
-    vi.mocked(api.saveAnswers).mockReturnValueOnce(new Promise(r => resolve = r)).mockResolvedValueOnce(initial({ revision: 3, answers: { q1: 'a1', q2: 'b1' } }));
+    let server = initial();
+    // A slow CI run can poll between assertions. The mock must reflect
+    // the server's acknowledged revision rather than return stale revision 1.
+    vi.mocked(api.loadAttempt).mockImplementation(async () => server);
+    vi.mocked(api.saveAnswers)
+      .mockReturnValueOnce(new Promise(r => { resolve = value => { server = value; r(value); }; }))
+      .mockImplementationOnce(async () => (server = initial({ revision: 3, answers: { q1: 'a1', q2: 'b1' } })));
     mount();
     choose('One');
     choose('Three');

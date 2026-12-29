@@ -24,7 +24,6 @@ export default function DashboardPage() {
                 <main className="content">
                     <nav className="m4-nav flex items-center" aria-label="Dashboard">
                         <NavLink to="." end>Home</NavLink>
-                        <NavLink to="/dashboard/knowledge">Knowledge Assistant</NavLink>
                         {user?.role === 'STUDENT' && (
                             <NavLink to="/dashboard/classes">Classes</NavLink>
                         )}

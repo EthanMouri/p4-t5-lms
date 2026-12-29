@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { errorMessage, knowledgeApi, type Citation } from "./knowledgeApi";
 import api from "../../api/axios";
-vi.mock("../../api/axios", () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
+vi.mock("../../api/axios", () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 const get = vi.mocked(api.get);
 const post = vi.mocked(api.post);
 const remove = vi.mocked(api.delete);
@@ -14,9 +14,16 @@ describe("Project 4 API client", () => {
     expect(get).toHaveBeenCalledWith("/v1/knowledge/courses");
     post.mockResolvedValue({ data: { answer: "Java" } });
     expect(await knowledgeApi.ask("Java?", 7, "session")).toEqual({ answer: "Java" });
-    expect(post).toHaveBeenCalledWith("/v1/ask", { question: "Java?", course_id: 7, session_id: "session" }, { timeout: 150000 });
+    expect(post).toHaveBeenCalledWith("/v1/ask", { question: "Java?", course_id: 7, session_id: "session" }, { timeout: 300000 });
     await knowledgeApi.lessons(7);
     expect(get).toHaveBeenCalledWith("/v1/knowledge/courses/7/lessons");
+    await knowledgeApi.preference(7,"a/b");
+    expect(get).toHaveBeenCalledWith("/v1/knowledge/courses/7/lessons/a%2Fb/indexing");
+    vi.mocked(api.put).mockResolvedValue({data:{enabled:false}});
+    expect(await knowledgeApi.setPreference(7,"a/b",false)).toEqual({enabled:false});
+    expect(api.put).toHaveBeenCalledWith("/v1/knowledge/courses/7/lessons/a%2Fb/indexing",{enabled:false});
+    await knowledgeApi.syncLesson(7,"a/b");
+    expect(post).toHaveBeenCalledWith("/v1/knowledge/courses/7/lessons/a%2Fb/sync",undefined,{timeout:300000});
     await knowledgeApi.importLesson(7,"lesson-id");
     expect(post).toHaveBeenCalledWith("/v1/knowledge/import-lesson",{course_id:7,lesson_id:"lesson-id",approved:true},{timeout:300000});
     await knowledgeApi.documents(null);

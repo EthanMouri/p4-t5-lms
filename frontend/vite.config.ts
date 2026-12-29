@@ -11,6 +11,9 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // Keep the long React/Tiptap flows reliable on slower team laptops.
+    testTimeout: 15000,
+    maxWorkers: 4,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     coverage: {

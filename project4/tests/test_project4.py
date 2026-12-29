@@ -257,7 +257,7 @@ def api(store,signing):
         role=claim["roles"][0]
         if request.url.path=="/api/classes/enrolled": return httpx.Response(200,json=[{"id":7,"title":"Java","courseStatus":"PUBLISHED"}])
         if request.url.path=="/api/classes/management": return httpx.Response(200,json=[{"id":7,"title":"Java"}])
-        if request.url.path.endswith("/7/modules"): return httpx.Response(200,json={"courseId":7,"canManage":role!="STUDENT"})
+        if request.url.path.endswith("/7/modules"): return httpx.Response(200,json={"courseId":7,"canManage":role!="STUDENT","modules":[]})
         return httpx.Response(403)
     p3=P3Client(mock_http(handler))
     client=TestClient(create_app(store,p3,HashEmbedder(),ExtractiveAnswer()))
@@ -329,7 +329,7 @@ def test_safe_500(store):
         response=c.get("/api/v1/documents",headers={"Authorization":"Bearer x"})
         assert response.status_code==500 and "secret" not in response.text
 
-def test_published_lesson_import(store,signing):
+def test_published_lesson_import(store,signing,monkeypatch):
     _,jwk,_=signing
     lesson="ac6e2a1c-113f-4e56-8ee6-78da37c1ce28"
     published={"name":"Java classes", "learningObjectives":["Learn classes"],
@@ -337,7 +337,7 @@ def test_published_lesson_import(store,signing):
                "practiceSolution":{"type":"text","text":"SECRET ANSWER"},
                "realWorldExample":{"type":"text","text":"A class models an object."},
                "implementation":{"type":"text","text":12}, "practiceActivity":None}
-    state={"gone":False,"bad":False,"failure":False}
+    state={"gone":False,"bad":False,"failure":False,"bad_editor":False}
     def handler(r):
         path=r.url.path
         if path=="/.well-known/jwks.json": return httpx.Response(200,json={"keys":[jwk]})
@@ -345,12 +345,15 @@ def test_published_lesson_import(store,signing):
         if path.endswith("/7/modules"):
             return httpx.Response(200,json={"courseId":7,"canManage":role!="STUDENT","modules":[{"items":[
                 {"kind":"lesson","lessonId":lesson,"title":"Java classes"},{"kind":"assessment"}]}]})
+        if path.endswith("/editor"):
+            return httpx.Response(200,json={"id":"bad" if state["bad_editor"] else lesson,"courseId":7})
         if state["gone"]: return httpx.Response(404)
         if state["failure"]: return httpx.Response(503)
         return httpx.Response(200,json={"id":"bad" if state["bad"] else lesson,"courseId":7,"content":published})
     p3=P3Client(mock_http(handler))
     actor=Principal(1,"ADMIN",make_token(signing,roles=["ADMIN"]))
     assert_problem(400,p3.published_lesson,actor,7,"bad")
+    assert_problem(400,p3.published_lesson,actor,7,lesson.replace("-",""))
     state["bad"]=True
     assert_problem(503,p3.published_lesson,actor,7,lesson)
     state["bad"]=False
@@ -359,11 +362,14 @@ def test_published_lesson_import(store,signing):
     admin={"Authorization":"Bearer "+actor.token}
     student={"Authorization":"Bearer "+make_token(signing,sub="2")}
     c=TestClient(create_app(store,p3,HashEmbedder(),ExtractiveAnswer()))
-    assert c.get("/api/v1/knowledge/courses/7/lessons",headers=admin).json()==[{"id":lesson,"title":"Java classes"}]
+    assert c.get("/api/v1/knowledge/courses/7/lessons",headers=admin).json()==[{"id":lesson,"title":"Java classes","enabled":True}]
     assert c.get("/api/v1/knowledge/courses/7/lessons",headers=student).status_code==403
     body={"course_id":7,"lesson_id":lesson,"approved":True}
     assert c.post("/api/v1/knowledge/import-lesson",headers=admin,json={**body,"approved":False}).status_code==400
     assert c.post("/api/v1/knowledge/import-lesson",headers=student,json=body).status_code==403
+    # A learner's first question automatically indexes the published snapshot.
+    first=c.post("/api/v1/ask",headers=student,json={"question":"Java classes","course_id":7}).json()
+    assert first["grounded"] and first["sources"][0]["lesson_id"]==lesson
     doc=c.post("/api/v1/knowledge/import-lesson",headers=admin,json=body).json()
     assert doc["lesson_id"]==lesson and doc["chunk_count"]==1
     assert c.post("/api/v1/knowledge/import-lesson",headers=admin,json=body).json()["duplicate"]
@@ -375,17 +381,53 @@ def test_published_lesson_import(store,signing):
     assert c.get(link,headers=student).status_code==200
     assert c.post("/api/v1/ask",headers=student,json={"question":"Java classes"}).json()["answer"]==ABSTAIN
     published["description"]={"type":"text","text":"New Java classes explanation."}
-    assert c.post("/api/v1/ask",headers=student,json={"question":"Java classes","course_id":7}).json()["answer"]==ABSTAIN
     assert c.get(link,headers=student).status_code==404
     assert c.get(f"/api/v1/documents/{doc['id']}",headers=student).status_code==404
     assert c.get("/api/v1/documents?course_id=7",headers=student).json()==[]
     assert c.get("/api/v1/documents?course_id=7",headers=admin).json()
-    assert c.post("/api/v1/reindex",headers=admin,json={"document_ids":[doc["id"]]}).json()[0]["version"]==2
+    refreshed=c.post("/api/v1/ask",headers=student,json={"question":"New Java classes explanation","course_id":7}).json()
+    assert refreshed["grounded"] and refreshed["sources"][0]["version"]==2
+    assert c.post("/api/v1/reindex",headers=admin,json={"document_ids":[doc["id"]]}).json()[0]["version"]==3
+    path=f"/api/v1/knowledge/courses/7/lessons/{lesson}"
+    assert c.get(path+"/indexing",headers=admin).json()=={"enabled":True}
+    assert c.put(path+"/indexing",headers=student,json={"enabled":False}).status_code==403
+    assert c.post(path+"/sync",headers=student).status_code==403
+    assert c.put(path+"/indexing",headers=admin,json={"enabled":"false"}).status_code==400
+    state["bad_editor"]=True
+    assert c.get(path+"/indexing",headers=admin).status_code==503
+    state["bad_editor"]=False
+    assert c.put(path+"/indexing",headers=admin,json={"enabled":False}).json()=={"enabled":False}
+    assert Store(store.path).lesson_enabled(7,lesson) is False
+    assert c.get(path+"/indexing",headers=admin).json()=={"enabled":False}
+    assert c.get("/api/v1/knowledge/courses/7/lessons",headers=admin).json()[0]["enabled"] is False
+    assert c.get("/api/v1/documents?course_id=7",headers=student).json()==[]
+    assert c.post(path+"/sync",headers=admin).json() is None
+    assert c.post("/api/v1/knowledge/import-lesson",headers=admin,json=body).status_code==409
+    assert c.post("/api/v1/ask",headers=student,json={"question":"Java classes","course_id":7}).json()["answer"]==ABSTAIN
+    assert c.put(path+"/indexing",headers=admin,json={"enabled":True}).json()=={"enabled":True}
+    doc=c.post(path+"/sync",headers=admin).json()
+    assert doc["lesson_id"]==lesson
+    assert c.post(path+"/sync",headers=admin).json()["duplicate"]
     state["gone"]=True
+    assert c.get(f"/api/v1/documents/{doc['id']}",headers=student).status_code==404
     assert not c.post("/api/v1/ask",headers=student,json={"question":"Java classes","course_id":7}).json()["grounded"]
     state["gone"]=False; state["failure"]=True
+    assert c.get(f"/api/v1/documents/{doc['id']}",headers=student).status_code==503
     assert c.post("/api/v1/ask",headers=student,json={"question":"Java classes","course_id":7}).status_code==503
+    state["failure"]=False
+    # Simulate the preference changing after the source metadata was loaded.
+    metadata = store.metadata
+    def opt_out_after_metadata(doc_id):
+        result = metadata(doc_id)
+        store.set_lesson_enabled(7,lesson,False,1)
+        return result
+    with monkeypatch.context() as patch:
+        patch.setattr(store,"metadata",opt_out_after_metadata)
+        assert c.get(f"/api/v1/documents/{doc['id']}",headers=student).status_code==404
+    store.set_lesson_enabled(7,lesson,True,1)
+    doc=c.post(path+"/sync",headers=admin).json()
     assert c.delete(f"/api/v1/documents/{doc['id']}",headers=admin).status_code==204
+    assert not store.lesson_enabled(7,lesson)
 
 def test_document_unauthorized_and_provider_error(store,signing):
     _,jwk,_=signing
@@ -425,3 +467,10 @@ def test_gateway_config():
     assert route["uri"]=="http://127.0.0.1:8087"
     assert set(route["predicates"][0].removeprefix("Path=").split(","))=={"/api/v1/ask","/api/v1/documents","/api/v1/documents/**","/api/v1/reindex","/api/v1/knowledge/**"}
     assert route["order"]<min(item.get("order",0) for item in routes if item is not route)
+
+def test_opt_out_blocks_inflight_index(store):
+    lesson="ac6e2a1c-113f-4e56-8ee6-78da37c1ce28"
+    store.set_lesson_enabled(7,lesson,False,1)
+    assert_problem(409,Ingestion(store,HashEmbedder()).upload,
+                   f"p3-lesson-{lesson}.txt",b"Lesson",7,1,lesson_id=lesson)
+    assert store.list_documents(7)==[]

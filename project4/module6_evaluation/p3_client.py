@@ -67,20 +67,30 @@ class P3Client:
 
         return data
 
-    def published_lessons(self, principal, course_id):
-        data = self.require_course(principal, course_id, manage=True)
+    def published_lessons(self, principal, course_id, manage=True):
+        data = self.require_course(principal, course_id, manage=manage)
         try:
             return [{"id": item["lessonId"], "title": item["title"]} for module in data["modules"]
                     for item in module["items"] if item["kind"] == "lesson"]
         except (KeyError, TypeError) as exc:
             raise Problem(503, "Project 3 lesson list is invalid.") from exc
 
-    def published_lesson(self, principal, course_id, lesson_id):
+    def require_lesson_manager(self, principal, course_id, lesson_id):
+        self.require_course(principal, course_id, manage=True)
+        self._validate_lesson_id(lesson_id)
+        data = self._get(f"/api/v1/module3/courses/{course_id}/lessons/{lesson_id}/editor", principal.token)
+        if not isinstance(data, dict) or data.get("id") != lesson_id or data.get("courseId") != course_id:
+            raise Problem(503, "Project 3 lesson editor response is invalid.")
+
+    @staticmethod
+    def _validate_lesson_id(lesson_id):
         try:
             if str(uuid.UUID(lesson_id)) != lesson_id.lower():
                 raise ValueError("UUID")
         except (ValueError, AttributeError) as exc:
             raise Problem(400, "Provide a valid P3 lesson ID.") from exc
+    def published_lesson(self, principal, course_id, lesson_id):
+        self._validate_lesson_id(lesson_id)
         data = self._get(f"/api/v1/courses/{course_id}/content/lessons/{lesson_id}", principal.token)
         try:
             if data["id"] != lesson_id or data["courseId"] != course_id:

@@ -34,7 +34,8 @@ type Props = {
   isNew: boolean;
   moduleName: string;
   initialNotice?: string;
-  onSave: (lesson: Lesson, publish: boolean) => Promise<void>;
+  initialIndexing?: boolean | null;
+  onSave: (lesson: Lesson, publish: boolean, indexing: boolean) => Promise<void>;
 };
 /** Creates a valid empty Tiptap document without sharing mutable content between fields. */
 function emptyContent(): LessonContent {
@@ -58,6 +59,7 @@ export default function LessonEditorForm({
   isNew,
   moduleName,
   initialNotice = "",
+  initialIndexing = true,
   onSave,
 }: Props) {
   const navigate = useNavigate();
@@ -68,6 +70,8 @@ export default function LessonEditorForm({
   const [preview, setPreview] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
+  const [indexing, setIndexing] = useState(initialIndexing ?? true);
+  useEffect(() => { if (initialIndexing !== null) setIndexing(initialIndexing); }, [initialIndexing]);
   const [notice, setNotice] = useState(initialNotice);
   const [savedSignature, setSavedSignature] = useState(() =>
     JSON.stringify({
@@ -75,7 +79,7 @@ export default function LessonEditorForm({
       enabled: includedSections(initialLesson),
     }),
   );
-  const dirty = JSON.stringify({ draft, enabled }) !== savedSignature;
+  const dirty = JSON.stringify({ draft, enabled }) !== savedSignature || (initialIndexing !== null && indexing !== initialIndexing);
   useEffect(() => {
     /** Warns before closing/reloading a tab that contains unsaved typing. */
     function warn(event: BeforeUnloadEvent) {
@@ -118,7 +122,7 @@ export default function LessonEditorForm({
     if (problems.length) return;
     setPending(true);
     try {
-      await onSave(lesson, publish);
+      await onSave(lesson, publish, indexing);
       setSavedSignature(JSON.stringify({ draft, enabled }));
       navigate(courseModulesPath(courseId) + "?view=edit", {
         replace: isNew,
@@ -334,6 +338,16 @@ export default function LessonEditorForm({
         </div>
       )}
       <div className="learning-container">
+        <section className="lesson-form__section" aria-label="AI assistant indexing">
+          <label className="lesson-form__toggle">
+            <input type="checkbox" checked={indexing} disabled={pending || initialIndexing === null}
+              onChange={event => setIndexing(event.target.checked)} />
+            Include this lesson in the AI assistant when published
+          </label>
+          {initialIndexing === null
+            ? <p>Checking the assistant preference. You can still save a draft. If publishing remains disabled, check the assistant service and reload.</p>
+            : <p>Only published teaching material is searchable. You can change this later in the assistant's settings.</p>}
+        </section>
         <footer className="lesson-form__save">
           <span>
             {dirty
@@ -362,7 +376,7 @@ export default function LessonEditorForm({
             <button
               className="learning-button learning-button--create"
               type="button"
-              disabled={pending}
+              disabled={pending || initialIndexing === null}
               onClick={() => void save(true)}
             >
               {pending ? "Saving…" : "Publish lesson"}

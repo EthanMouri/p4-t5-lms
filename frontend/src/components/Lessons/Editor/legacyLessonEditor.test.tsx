@@ -6,6 +6,8 @@ import LessonEditorPage from '../../../pages/Lessons/LessonEditorPage';
 import { useAuth } from '../../../hooks/useAuth';
 import { useLessonEditor } from '../../../hooks/useLessonEditor';
 import * as api from '../../../api/lessonEditorApi';
+import { knowledgeApi } from '../../../features/knowledgeAssistant/knowledgeApi';
+vi.mock('../../../features/knowledgeAssistant/knowledgeApi', () => ({ knowledgeApi: { preference: vi.fn(), setPreference: vi.fn(), syncLesson: vi.fn() } }));
 import type { Lesson } from '../../../interfaces/Lessons/Lesson';
 import type { LessonEditorResponse } from '../../../interfaces/Lessons/LessonEditorResponse';
 import type { LessonContent } from '../../../interfaces/Lessons/LessonContent';
@@ -27,7 +29,7 @@ const change = (name: string, value: string) => fireEvent.change(screen.getByLab
 const open = (title: string) => { const details = screen.getByText(title, { selector: '.lesson-accordion__title' }).closest('details')!; details.open = true; fireEvent(details, new Event('toggle', { bubbles: true })); return details; };
 const mount = (draft = lesson, save = vi.fn().mockResolvedValue(undefined), isNew = true) => render(<MemoryRouter><LessonEditorForm initialLesson={draft} courseId={1} moduleName="Module" isNew={isNew} initialNotice="Loaded" onSave={save}/><Path /></MemoryRouter>);
 const page = (id = '1', m = 'm', l = 'l1') => render(<MemoryRouter initialEntries={['/course/' + id + '/' + m + (l ? '/' + l : '')]}><Routes><Route path="/course/:courseId/:moduleId/:lessonId?" element={<LessonEditorPage />}/><Route path="/login" element={<div>Login</div>}/></Routes><Path /></MemoryRouter>);
-beforeEach(() => { vi.resetAllMocks(); vi.mocked(useAuth).mockReturnValue({ user: { userId: 1, role: 'TEACHER', firstName: 'A', lastName: 'B', email: 'a@b.com' }, loading: false, setUser: vi.fn() }); vi.mocked(useLessonEditor).mockReturnValue({ data: editor, module, error: undefined, loading: false }); vi.mocked(api.createDatabaseLesson).mockResolvedValue(editor); vi.mocked(api.saveDatabaseLesson).mockResolvedValue(editor); vi.spyOn(window, 'confirm').mockReturnValue(true); });
+beforeEach(() => { vi.resetAllMocks(); vi.mocked(useAuth).mockReturnValue({ user: { userId: 1, role: 'TEACHER', firstName: 'A', lastName: 'B', email: 'a@b.com' }, loading: false, setUser: vi.fn() }); vi.mocked(useLessonEditor).mockReturnValue({ data: editor, module, error: undefined, loading: false }); vi.mocked(api.createDatabaseLesson).mockResolvedValue(editor); vi.mocked(api.saveDatabaseLesson).mockResolvedValue(editor); vi.spyOn(window, 'confirm').mockReturnValue(true); vi.mocked(knowledgeApi.preference).mockResolvedValue({enabled:true}); vi.mocked(knowledgeApi.setPreference).mockResolvedValue({enabled:true}); vi.mocked(knowledgeApi.syncLesson).mockResolvedValue(null); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 it('validates new lesson, edits required and optional information, practice questions and publishes', async () => {
     const save = vi.fn().mockResolvedValue(undefined);
@@ -85,7 +87,7 @@ it('validates new lesson, edits required and optional information, practice ques
     click('Edit lesson');
     click('Publish lesson');
     await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('Lesson published.'));
-    expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: 'New lesson', learningObjectives: ['Goal two'], description: expect.objectContaining({ type: 'doc' }), videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', practiceQuestions: [expect.objectContaining({ prompt: 'What?' })] }), true);
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: 'New lesson', learningObjectives: ['Goal two'], description: expect.objectContaining({ type: 'doc' }), videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', practiceQuestions: [expect.objectContaining({ prompt: 'What?' })] }), true, true);
     expect(save.mock.calls[0][0]).not.toHaveProperty('realWorldExample');
 });
 it('keeps invalid or failed saves visible and strips empty disabled material', async () => {
@@ -160,4 +162,58 @@ it('branches on login, editor loading, failure and invalid course', () => {
     vi.mocked(useLessonEditor).mockReturnValue({ data: undefined, module, error: 'Access denied', loading: false });
     page();
     expect(screen.getByRole('alert')).toHaveTextContent('Access denied');
+});
+
+it('defaults to indexing, honors an opt-out before publishing a new lesson, and retries a saved draft', async () => {
+  vi.mocked(useLessonEditor).mockReturnValue({data:undefined,module,error:undefined,loading:false});
+  vi.mocked(knowledgeApi.setPreference).mockRejectedValueOnce(new Error('offline'));
+  page('1','m','');
+  const checkbox=screen.getByLabelText(/Include this lesson in the AI assistant/);
+  expect(checkbox).toBeChecked();
+  fireEvent.click(checkbox);
+  change('Lesson name','New lesson');
+  change('Learning objective 1','Goal');
+  open('Topic explanation (required)');
+  click('Update Topic explanation content');
+  click('Publish lesson');
+  await screen.findByRole('alert');
+  expect(api.createDatabaseLesson).toHaveBeenCalledWith(1,'m',expect.objectContaining({name:'New lesson'}),false);
+  expect(api.saveDatabaseLesson).not.toHaveBeenCalled();
+  click('Publish lesson');
+  await waitFor(()=>expect(api.saveDatabaseLesson).toHaveBeenCalledWith(1,expect.objectContaining({id:'l1'}),2,true));
+  expect(api.createDatabaseLesson).toHaveBeenCalledTimes(1);
+  expect(knowledgeApi.setPreference).toHaveBeenCalledWith(1,'l1',false);
+  expect(knowledgeApi.syncLesson).not.toHaveBeenCalled();
+});
+it('loads and changes the existing published lesson preference without affecting draft saves', async () => {
+  vi.mocked(knowledgeApi.preference).mockResolvedValue({enabled:false});
+  vi.mocked(knowledgeApi.syncLesson).mockRejectedValueOnce(new Error('offline'));
+  page();
+  const checkbox=screen.getByLabelText(/Include this lesson in the AI assistant/);
+  await waitFor(()=>expect(checkbox).not.toBeChecked());
+  fireEvent.click(checkbox);
+  click('Publish lesson');
+  await waitFor(()=>expect(api.saveDatabaseLesson).toHaveBeenCalledWith(1,lesson,2,true));
+  expect(knowledgeApi.setPreference).toHaveBeenCalledWith(1,'l1',true);
+  await waitFor(()=>expect(knowledgeApi.syncLesson).toHaveBeenCalledWith(1,'l1'));
+});
+it('keeps draft saving available if the indexing preference cannot load', async () => {
+  vi.mocked(knowledgeApi.preference).mockRejectedValueOnce(new Error('offline'));
+  page();
+  await act(async()=>{});
+  expect(screen.getByRole('button',{name:'Publish lesson'})).toBeDisabled();
+  click('Save draft');
+  await waitFor(()=>expect(api.saveDatabaseLesson).toHaveBeenCalledWith(1,lesson,2,false));
+  expect(knowledgeApi.setPreference).not.toHaveBeenCalled();
+});
+
+it('ignores late permission results after leaving a lesson editor', async () => {
+  let resolve!: (value:{enabled:boolean})=>void;
+  vi.mocked(knowledgeApi.preference).mockReturnValueOnce(new Promise(r=>{resolve=r;}));
+  page().unmount();
+  await act(async()=>resolve({enabled:false}));
+  let reject!: (reason:unknown)=>void;
+  vi.mocked(knowledgeApi.preference).mockReturnValueOnce(new Promise((_,r)=>{reject=r;}));
+  page().unmount();
+  await act(async()=>reject(new Error('late')));
 });

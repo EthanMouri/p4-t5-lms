@@ -5,6 +5,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from project4.contracts import Chunk, Evidence, Problem
+from project4.module2_embeddings.embedding import terms
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -21,6 +22,10 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS chunk_documents ON chunks(document_id);
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, course_id INTEGER, expires REAL NOT NULL, history TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS lesson_indexing (
+  course_id INTEGER NOT NULL, lesson_id TEXT NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+  PRIMARY KEY(course_id, lesson_id)
 );
 CREATE TABLE IF NOT EXISTS audit (
   actor INTEGER NOT NULL, action TEXT NOT NULL, resource TEXT NOT NULL, occurred TEXT DEFAULT CURRENT_TIMESTAMP
@@ -50,10 +55,32 @@ class Store:
             return db.execute("SELECT id,version,checksum,model FROM documents WHERE name=? AND course_id IS ?",
                               (name, course_id)).fetchone()
 
+    def lesson_enabled(self, course_id, lesson_id):
+        with self.connection() as db:
+            return self._lesson_enabled(db, course_id, lesson_id)
+
+    @staticmethod
+    def _lesson_enabled(db, course_id, lesson_id):
+        row = db.execute("SELECT enabled FROM lesson_indexing WHERE course_id=? AND lesson_id=?",
+                         (course_id, lesson_id)).fetchone()
+        return row is None or bool(row["enabled"])
+
+    def set_lesson_enabled(self, course_id, lesson_id, enabled, actor):
+        with self.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("INSERT INTO lesson_indexing VALUES(?,?,?) ON CONFLICT(course_id,lesson_id) "
+                       "DO UPDATE SET enabled=excluded.enabled", (course_id, lesson_id, int(enabled)))
+            if not enabled:
+                db.execute("DELETE FROM documents WHERE course_id=? AND lesson_id=?", (course_id, lesson_id))
+            db.execute("INSERT INTO audit(actor,action,resource) VALUES(?,?,?)",
+                       (actor, "lesson-enable" if enabled else "lesson-disable", lesson_id))
+
     def save(self, doc, chunks, previous_version, actor, action):
         """Transactionally replace an index only after all extraction/embedding succeeds."""
         with self.connection() as db:
             db.execute("BEGIN IMMEDIATE")
+            if doc["lesson_id"] is not None and not self._lesson_enabled(db, doc["course_id"], doc["lesson_id"]):
+                raise Problem(409, "Lesson indexing is disabled.")
             old = db.execute("SELECT version FROM documents WHERE id=?", (doc["id"],)).fetchone()
             if (old["version"] if old else None) != previous_version:
                 raise Problem(409, "Document changed while processing; retry.")
@@ -98,21 +125,26 @@ class Store:
                 raise Problem(404, "Document not found.")
             db.execute("INSERT INTO audit(actor,action,resource) VALUES(?,?,?)", (actor, "delete", doc_id))
 
-    def search(self, vector, model, course_id, top_k=5, threshold=0.12, allowed_imports=()):
+    def search(self, vector, model, course_id, top_k=5, threshold=0.12, allowed_imports=(), keywords=()):
         with self.connection() as db:
             rows = db.execute("""SELECT c.*,d.name,d.course_id,d.lesson_id FROM chunks c JOIN documents d ON d.id=c.document_id
                 WHERE (d.course_id IS NULL OR d.course_id=?) AND d.model=? AND d.version=c.version
                 AND (d.lesson_id IS NULL OR (d.id || ':' || d.version) IN (SELECT value FROM json_each(?)))""",
                               (course_id, model, json.dumps(list(allowed_imports)))).fetchall()
-        evidence = []
+        # Dense similarity alone can miss a short exact fact in a large chunk.
+        # Optional lexical rescue/ranking runs only over already authorized rows.
+        keywords = set(keywords)
+        ranked = []
         for row in rows:
             candidate = json.loads(row["vector"])
             if len(candidate) != len(vector):
                 continue
             score = sum(a*b for a, b in zip(vector, candidate))
-            if math.isfinite(score) and score >= threshold:
-                evidence.append(self._evidence(row, score))
-        return sorted(evidence, key=lambda e: (-e.score, e.chunk.id))[:top_k]
+            overlap = len(keywords.intersection(terms(row["text"]))) if keywords else 0
+            if math.isfinite(score) and (score >= threshold or overlap):
+                ranked.append((overlap, self._evidence(row, score)))
+        ranked.sort(key=lambda item: (-item[0], -item[1].score, item[1].chunk.id))
+        return [evidence for _, evidence in ranked[:top_k]]
 
     @staticmethod
     def _evidence(row, score):

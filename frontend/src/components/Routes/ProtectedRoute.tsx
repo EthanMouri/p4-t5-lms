@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from "react-router";
+import AssistantLauncher from "../../features/knowledgeAssistant/AssistantLauncher";
 import { useAuth } from "../../hooks/useAuth";
 
 function ProtectedRoute() {
@@ -12,7 +13,7 @@ function ProtectedRoute() {
         return <Navigate to="/login" replace />;
     }
 
-    return <Outlet />;
+    return <><Outlet /><AssistantLauncher key={user.userId}/></>;
 }
 
 export default ProtectedRoute;

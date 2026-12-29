@@ -11,7 +11,7 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "coverage:strict": "vitest run --coverage --coverage.thresholds.lines=95 --coverage.thresholds.branches=95 --coverage.reporter=json-summary --coverage.reporter=text --coverage.reporter=html",
-    "coverage:p4": "vitest run --coverage --coverage.include=src/features/knowledgeAssistant/**/*.{ts,tsx} --coverage.include=src/App.tsx --coverage.include=src/pages/DashboardPage.tsx --coverage.thresholds.lines=95 --coverage.thresholds.branches=95 src/features/knowledgeAssistant src/pages/Project4Routing.test.tsx src/pages/legacyAuthRoutes.test.tsx"
+    "coverage:p4": "vitest run --coverage --coverage.include=src/features/knowledgeAssistant/**/*.{ts,tsx} --coverage.include=src/App.tsx --coverage.include=src/pages/DashboardPage.tsx --coverage.include=src/components/Routes/ProtectedRoute.tsx --coverage.include=src/pages/Lessons/LessonEditorPage.tsx --coverage.include=src/components/Lessons/Editor/LessonEditorForm.tsx --coverage.thresholds.lines=95 --coverage.thresholds.branches=95 src/features/knowledgeAssistant src/pages/Project4Routing.test.tsx src/pages/legacyAuthRoutes.test.tsx src/components/Lessons/Editor/legacyLessonEditor.test.tsx"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

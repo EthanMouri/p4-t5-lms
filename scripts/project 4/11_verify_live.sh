@@ -10,6 +10,8 @@ for port in 8081 8082 8083 8084 8085 8086; do
         grep -E '"status"[[:space:]]*:[[:space:]]*"UP"' >/dev/null || fail "Service on port $port cannot reach Kafka."
 done
 bash scripts/verify-local-kafka.sh
+echo "Checking existing published lessons (first run may take a few minutes)..."
+"$P4_PYTHON" "$P4_SCRIPTS/index_published_lessons.py"
 echo "Testing the real chatbot via the frontend and gateway..."
 "$P4_PYTHON" "$P4_SCRIPTS/verify_chatbot.py"
 echo "PASS: Project 3 services, Kafka, frontend routing and Project 4 chatbot."
