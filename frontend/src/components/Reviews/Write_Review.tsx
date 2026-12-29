@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReviewData } from "./Review";
+import "./reviews.css";
 import {
     getReviewByStudentIdAndClassId,
     postReview,
@@ -143,21 +144,10 @@ function ReviewForm({
     }
 
     return (
-        <div
-            style={{
-                width: "max(70vw, 400px)",
-                margin: "0 auto",
-                padding: "20px",
-                boxSizing: "border-box",
-            }}
+        <div className="review-form-shell"
         >
             <form
-                onSubmit={handleSubmit}
-                style={{
-                    border: "1px solid #ddd",
-                    borderRadius: "8px",
-                    padding: "20px",
-                }}
+                onSubmit={handleSubmit} className="review-form"
             >
                 <h2>
                     {isEditing
@@ -173,7 +163,7 @@ function ReviewForm({
                     <p>Instructor: {instructorName}</p>
                 )}
 
-                <div style={{ marginBottom: "15px" }}>
+                <div className="review-rating-field">
                     <label>
                         Overall Rating
                         <br />
@@ -195,7 +185,7 @@ function ReviewForm({
                     </label>
                 </div>
 
-                <div style={{ marginBottom: "15px" }}>
+                <div className="review-rating-field">
                     <label>
                         Teacher Score
                         <br />
@@ -219,7 +209,7 @@ function ReviewForm({
                     </label>
                 </div>
 
-                <div style={{ marginBottom: "15px" }}>
+                <div className="review-rating-field">
                     <label>
                         Content Score
                         <br />
@@ -243,7 +233,7 @@ function ReviewForm({
                     </label>
                 </div>
 
-                <div style={{ marginBottom: "15px" }}>
+                <div className="review-rating-field">
                     <label>
                         Pacing Score
                         <br />
@@ -267,7 +257,7 @@ function ReviewForm({
                     </label>
                 </div>
 
-                <div style={{ marginBottom: "15px" }}>
+                <div className="review-feedback-field">
                     <label>
                         Feedback:
                         <br />
@@ -289,13 +279,13 @@ function ReviewForm({
                 </div>
 
                 {submitError && (
-                    <p role="alert" style={{ color: "#dc2626" }}>
+                    <p role="alert" className="review-error">
                         {submitError}
                     </p>
                 )}
 
                 {loadError && (
-                    <p role="alert" style={{ color: "#dc2626" }}>
+                    <p role="alert" className="review-error">
                         {loadError}
                     </p>
                 )}
@@ -305,15 +295,7 @@ function ReviewForm({
                     disabled={
                         isLoadingReview ||
                         isSubmitting
-                    }
-                    style={{
-                        backgroundColor: "#2563eb",
-                        color: "white",
-                        border: "none",
-                        padding: "10px 16px",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                    }}
+                    } className="review-submit"
                 >
                     {isLoadingReview
                         ? "Loading Review..."

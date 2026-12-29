@@ -29,7 +29,7 @@
 .create-course-close {
   font-size: 1.5rem;
   line-height: 1;
-  color: #64748b;
+  color: var(--lms-subtle);
   background: none;
   border: 0;
   cursor: pointer;
@@ -62,3 +62,14 @@
   gap: 10px;
   margin-top: 6px;
 }
+
+.create-course-overlay { background: #05253880; backdrop-filter: blur(3px); padding: 16px; }
+.create-course-panel { border: 1px solid var(--lms-border); border-radius: var(--lms-radius); box-shadow: var(--lms-shadow-popover); padding: clamp(18px, 3vw, 26px); width: min(590px, 100%); max-height: calc(100dvh - 32px); }
+.create-course-head { padding-bottom: 14px; border-bottom: 1px solid var(--lms-border); margin-bottom: 18px; gap: 14px; }
+.create-course-head h2 { font-size: 1.3rem; color: var(--lms-navy); font-weight: 720; line-height: 1.3; }
+.dashboard-app .create-course-close { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--lms-radius-sm); background: var(--lms-bg); color: var(--lms-muted); flex: 0 0 auto; }
+.ccf-field > span { color: var(--lms-text); font-size: .875rem; font-weight: 600; }
+.ccf-field input, .ccf-field textarea { min-height: var(--lms-control-height); border-color: var(--lms-field-border); border-radius: var(--lms-radius-sm); font-size: .9375rem; padding: 9px 12px; }
+.ccf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.create-course-actions { padding-top: 16px; border-top: 1px solid var(--lms-border); flex-wrap: wrap; }
+@media (max-width: 480px) { .ccf-row { grid-template-columns: 1fr; } }

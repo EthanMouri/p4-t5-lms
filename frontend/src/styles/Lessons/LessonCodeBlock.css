@@ -14,7 +14,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 0.75rem 1rem;
-    background: #003554;
+    background: var(--lms-navy);
     color: #fff;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .lesson-code .token.class-name {
-    color: #006494;
+    color: var(--lms-primary);
 }
 
 .lesson-code .token.function {
@@ -68,10 +68,12 @@
 }
 
 .lesson-code .token.comment {
-    color: #64748b;
+    color: var(--lms-subtle);
     font-style: italic;
 }
 
 .lesson-code .line-numbers-rows {
     border-right-color: #00649433;
 }
+.lesson-code { border: 1px solid var(--lms-border); border-radius: var(--lms-radius-sm); }
+.lesson-code__header { padding: 10px 14px; background: var(--lms-navy); }

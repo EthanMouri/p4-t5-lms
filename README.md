@@ -179,4 +179,6 @@ Both line and branch coverage must reach at least 95%. Latest results: frontend 
 | `project4/module5_api/` | Chatbot API and frontend connection |
 | `project4/module6_evaluation/` | LMS permissions, testing and monitoring |
 
+**Frontend styling:** Shared colors, spacing, typography and control sizes are defined in `frontend/src/styles/design-tokens.css`. Reuse these values when styling pages so the LMS remains consistent.
+
 The six modules remain separate. See the [developer guide](project4/README.md) for more detail and the [Project 3 reference](docs/Project3-Reference.md) for the original application.

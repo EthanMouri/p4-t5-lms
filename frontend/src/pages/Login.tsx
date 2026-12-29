@@ -2,6 +2,7 @@ import { useState } from "react";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import Logo from "../assets/LMS-2.png";
+import "../styles/guest.css";
 import { Link, useNavigate } from "react-router";
 import { getCurrentUser, login } from "../api/authService";
 import { useAuth } from "../hooks/useAuth";
@@ -44,24 +45,24 @@ function Login() {
     }
 
     return (
-        <div className="h-screen w-full flex justify-center items-center">
-            <div className="hidden md:flex flex-col justify-center w-full md:w-1/2 bg-linear-to-br from-[#00A6FB] to-[#003554] h-screen px-15 py-10 text-white text-center shadow-[0_10px_30px_rgba(5,25,35,0.15)]">
-                <h1 className="text-4xl font-semibold hidden lg:block">Welcome!</h1>
-                <img src={Logo} alt="logo" className="w-32 h-32 object-contain mx-auto" />
-                <p className="text-gray-100">We're glad to have you back. Sign in to access your classes, track your progress, and continue your learning journey.</p>
-                <p className="text-gray-100 my-5">Learn more about LMS <a className="underline" href="https://github.com/ttbr225/p2-t5-lms">Here</a></p>
+        <div className="auth-layout auth-layout--login">
+            <div className="auth-aside">
+                <h1 className="auth-aside-title">Welcome!</h1>
+                <img src={Logo} alt="logo" className="auth-logo" />
+                <p className="auth-aside-copy">We're glad to have you back. Sign in to access your classes, track your progress, and continue your learning journey.</p>
+                <p className="auth-aside-link">Learn more about LMS <a className="underline" href="https://github.com/ttbr225/p2-t5-lms">Here</a></p>
             </div>
-            <form onSubmit={handleSubmit} className="flex flex-col justify-center gap-3 w-full md:w-1/2 px-10 h-screen bg-white shadow-[0_10px_30px_rgba(5,25,35,0.15)]">
-                <div className="flex flex-col gap-y-2">
-                    <h1 className="text-4xl font-semibold text-[#051923] text-center">Login</h1>
-                    <p className="text-[#003554] text-center">Enter your credentials below.</p>
+            <form onSubmit={handleSubmit} className="auth-form">
+                <div className="auth-form-heading">
+                    <h1 className="auth-title">Login</h1>
+                    <p className="auth-subtitle">Enter your credentials below.</p>
                 </div>
-                <div className="flex flex-col gap-y-4">
+                <div className="auth-fields">
                     <Input label="Email" value={email} onChange={setEmail} type="email" />
                     <Input label="Password" value={password} onChange={setPassword} type="password" />
-                    <p className="text-sm text-center mb-5 text-[#003554]">Don't have an account? <Link className="text-blue-600 underline" to="/Register">Register</Link></p>
-                    <p className="text-xs text-red-500">{error}</p>
-                    <Button label="Login" type="submit" disabled={!canSubmit()} className="text-white border-2 bg-[#006494] rounded-xl py-2 p-3 enabled:hover:bg-white enabled:hover:text-[#00A6FB] enabled:hover:border-2 enabled:hover:cursor-pointer disabled:bg-gray-500 disabled:hover:cursor-not-allowed" />
+                    <p className="auth-switch">Don't have an account? <Link className="auth-link" to="/Register">Register</Link></p>
+                    <p className="auth-error">{error}</p>
+                    <Button label="Login" type="submit" disabled={!canSubmit()} className="guest-button guest-button--primary auth-submit" />
                 </div>
             </form>
         </div>

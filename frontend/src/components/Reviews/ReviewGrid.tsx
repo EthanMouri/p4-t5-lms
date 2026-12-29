@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { getReviewsByClassId } from "../../api/ReviewAPIService";
 import Review from "./Review";
+import "./reviews.css";
 import { getVisiblePageNumbers } from "./reviewPagination";
 import type { ReviewData } from "./Review";
 
@@ -104,19 +105,19 @@ function ReviewGrid({ classId }: { classId: number }) {
         minWidth: "34px",
         height: "34px",
         padding: "0 8px",
-        border: "1px solid #ddd",
+        border: "1px solid var(--lms-border)",
         borderRadius: "6px",
         backgroundColor: "white",
         cursor: "pointer",
     };
 
     return (
-        <div style={{ margin: "0 auto", padding: "20px" }}>
+        <div className="review-grid">
             <div
                 ref={reviewGridRef}
                 style={{
                     display: "grid",
-                    gridTemplateColumns: `repeat(auto-fill, minmax(max(${REVIEW_CARD_MIN_WIDTH}px, 25vw), 1fr))`,
+                    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${REVIEW_CARD_MIN_WIDTH}px), 1fr))`,
                     gap: `${REVIEW_GRID_GAP}px`,
                 }}
             >
@@ -170,16 +171,16 @@ function ReviewGrid({ classId }: { classId: number }) {
                                         ...pageButtonStyle,
                                         backgroundColor:
                                             pageNumber === page
-                                                ? "#2563eb"
+                                                ? "var(--lms-primary)"
                                                 : "white",
                                         borderColor:
                                             pageNumber === page
-                                                ? "#2563eb"
-                                                : "#ddd",
+                                                ? "var(--lms-primary)"
+                                                : "var(--lms-border)",
                                         color:
                                             pageNumber === page
                                                 ? "white"
-                                                : "#374151",
+                                                : "var(--lms-text)",
                                         fontWeight:
                                             pageNumber === page ? 600 : 400,
                                     }}

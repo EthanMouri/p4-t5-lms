@@ -1,5 +1,5 @@
 /** @file Displays a course card and links to its ordered learning content. */
-import { LuBookOpen, LuClock } from "react-icons/lu";
+import { LuBookOpen, LuCalendarDays, LuClock } from "react-icons/lu";
 import { useNavigate } from "react-router";
 import type { Course } from "../../types";
 import { courseModulesPath } from "../../features/learningContent/learningContent";
@@ -53,15 +53,15 @@ export default function CourseCard({ course }: Props) {
       </div>
 
       <div className="card-body">
-        <span className="category" style={{ color: to }}>
-          {course.category}
-        </span>
-        <h3 className="card-title">{course.title}</h3>
-        <span
+        <div className="card-kicker">
+          <span className="category" style={{ color: to }}>{course.category}</span>
+          <span
           className={`status ${course.isActive ? "is-active" : "is-inactive"}`}
         >
           {course.courseStatus === "DRAFT" ? "Draft" : course.courseStatus === "ARCHIVED" ? "Archived" : course.isActive ? "Active" : "Inactive"}
-        </span>
+          </span>
+        </div>
+        <h3 className="card-title">{course.title}</h3>
 
         <div className="card-rating">
           <ClassAverageRating classId={course.id} />
@@ -76,6 +76,7 @@ export default function CourseCard({ course }: Props) {
             <LuClock /> {course.durationHours}h
           </span>
           <p className="dates">
+            <LuCalendarDays aria-hidden="true" />
             {fmt(course.startDate)} – {fmt(course.endDate)}
           </p>
         </div>

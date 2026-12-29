@@ -21,7 +21,7 @@
   fill: none;
 }
 .learning-progress--not-started {
-  color: #64748b;
+  color: var(--lms-subtle);
 }
 .learning-progress--complete {
   color: #15803d;
@@ -36,7 +36,7 @@
   background: #0582ca12;
 }
 .learning-progress-button:focus-visible {
-  outline: 3px solid #00a6fb;
+  outline: 3px solid var(--lms-accent);
   outline-offset: 2px;
 }
 .learning-progress-button:disabled {

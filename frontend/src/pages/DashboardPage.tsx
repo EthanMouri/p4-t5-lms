@@ -36,7 +36,7 @@ export default function DashboardPage() {
                                 label="Logout"
                                 type="button"
                                 onClick={handleLogout}
-                                className="border! text-center! bg-[#00A6FB]! text-white! text-sm! rounded-lg py-1! px-3! hover:cursor-pointer hover:bg-[#0582ca]!"
+                                className="nav-logout"
                             />
                         </div>
                     </nav>

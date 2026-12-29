@@ -3,7 +3,7 @@
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
   margin-bottom: 1.25rem;
-  border-bottom: 1px solid #c9d2de;
+  border-bottom: 1px solid var(--lms-border);
 }
 
 .m4-nav a {
@@ -57,7 +57,7 @@
   min-width: 0;
   padding: clamp(0.9rem, 3vw, 1.4rem);
   background: white;
-  border: 1px solid #dbe1ea;
+  border: 1px solid var(--lms-border);
   border-radius: 0.75rem;
 }
 
@@ -95,7 +95,7 @@
 
 .m4-option:hover,
 .m4-option:has(:checked) {
-  background: #edf7fc;
+  background: var(--lms-tint);
 }
 .m4-option input {
   accent-color: #006da8;
@@ -122,7 +122,7 @@
   gap: 0.25rem;
 }
 .m4-sign-in input {
-  border: 1px solid #64748b;
+  border: 1px solid var(--lms-subtle);
   border-radius: 0.35rem;
   padding: 0.35rem 0.5rem;
 }
@@ -146,7 +146,7 @@
 }
 .m4-teacher-form input:not([type="checkbox"]),
 .m4-teacher-form textarea {
-  border: 1px solid #64748b;
+  border: 1px solid var(--lms-subtle);
   border-radius: 0.35rem;
   padding: 0.35rem 0.5rem;
 }
@@ -161,7 +161,7 @@
 .learning-assessment-title {
   border: 0;
   background: none;
-  color: #006494;
+  color: var(--lms-primary);
   font: inherit;
   font-weight: 700;
   text-align: left;
@@ -236,7 +236,7 @@
   max-width: 1000px;
   margin: auto;
   padding: 28px 20px;
-  color: #051923;
+  color: var(--lms-ink);
 }
 .assessment-page h1 {
   font-size: 2rem;
@@ -257,11 +257,11 @@
 .assessment-page textarea,
 .assessment-page select {
   width: 100%;
-  border: 1px solid #b5cddc;
+  border: 1px solid var(--lms-field-border);
   border-radius: 8px;
   padding: 10px;
   background: white;
-  color: #051923;
+  color: var(--lms-ink);
   font: inherit;
 }
 .assessment-fields {
@@ -313,7 +313,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px;
-  background: #003554;
+  background: var(--lms-navy);
   color: white;
   border-radius: 12px;
   box-shadow: 0 4px 12px #00355422;
@@ -336,14 +336,14 @@
   border-radius: 8px;
   padding: 5px 10px;
   background: #e0f2fe;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 0.85rem;
 }
 .assessment-feedback {
   white-space: pre-wrap;
   background: #f0f9ff;
   padding: 14px;
-  border-left: 3px solid #0582ca;
+  border-left: 3px solid var(--lms-blue);
 }
 .assessment-page .learning-button {
   height: 40px;
@@ -371,7 +371,7 @@
 }
 .assessment-page > h1 {
   margin: 20px 0 8px;
-  color: #003554;
+  color: var(--lms-navy);
 }
 .assessment-page > p {
   margin: 8px 0;
@@ -388,14 +388,14 @@
   margin: 20px 0;
 }
 .assessment-editor-heading h1 {
-  color: #003554;
+  color: var(--lms-navy);
 }
 .assessment-editor-group {
   margin: 28px 0;
   padding: 22px;
   border: 2px solid #d4e6f2;
   border-radius: 14px;
-  background: #f8fcff;
+  background: var(--lms-bg);
 }
 .assessment-editor-group > p {
   color: #4b6475;
@@ -414,7 +414,7 @@
 }
 .assessment-question-editor h3 {
   font-weight: 750;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 1.05rem;
 }
 .assessment-question-editor > .learning-button {
@@ -429,7 +429,7 @@
 .assessment-edit-choice input[type="radio"] {
   width: 20px;
   height: 20px;
-  accent-color: #0582ca;
+  accent-color: var(--lms-blue);
 }
 .assessment-edit-choice button {
   padding: 0 !important;
@@ -443,7 +443,7 @@
 }
 .assessment-editor-note {
   font-size: 0.85rem;
-  color: #526b7d;
+  color: var(--lms-muted);
   margin: 12px 0;
 }
 .assessment-bank-switch {
@@ -451,13 +451,13 @@
   align-items: center;
   gap: 12px !important;
   font-weight: 750;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 1.15rem;
 }
 .assessment-bank-switch input {
   width: 20px;
   height: 20px;
-  accent-color: #0582ca;
+  accent-color: var(--lms-blue);
 }
 .assessment-bank-draw {
   max-width: 360px;
@@ -465,7 +465,7 @@
 }
 .assessment-bank-draw > span {
   font-size: 0.85rem;
-  color: #526b7d;
+  color: var(--lms-muted);
 }
 .assessment-editor-actions {
   display: flex;
@@ -498,7 +498,7 @@
 }
 .assessment-student-preview > h2 {
   font-size: 1.7rem !important;
-  color: #003554;
+  color: var(--lms-navy);
 }
 .assessment-student-preview > p {
   margin: 12px 0;
@@ -518,8 +518,8 @@
   border-radius: 10px;
   padding: 10px 12px;
   min-height: 70px;
-  background: #eef8ff;
-  color: #003554;
+  background: var(--lms-tint);
+  color: var(--lms-navy);
 }
 .assessment-date-badge svg,
 .assessment-attempt-badge svg {
@@ -587,7 +587,7 @@
 .learning-create--footer > h2 {
   margin-bottom: 16px;
   font-weight: 750;
-  color: #003554;
+  color: var(--lms-navy);
 }
 .learning-create--footer > button {
   width: 100%;
@@ -614,6 +614,59 @@
 /* Keep keyboard focus consistent with the lesson editor controls. */
 .assessment-page input:not([type="radio"]):not([type="checkbox"]):focus-visible,
 .assessment-page textarea:focus-visible {
-  outline: 2px solid #0582ca;
+  outline: 2px solid var(--lms-blue);
   outline-offset: 2px;
+}
+
+/* Assessment and enrollment pages use the same type hierarchy and card system. */
+.m4-page { width: min(100%, var(--lms-reading-width)); margin-inline: auto; min-width: 0; }
+.m4-page h1, .assessment-page h1 { color: var(--lms-navy); font-size: var(--lms-heading); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; margin: 12px 0 16px; overflow-wrap: anywhere; }
+.m4-page h2, .assessment-page h2 { font-size: var(--lms-h2); font-weight: 700; line-height: 1.4; color: var(--lms-navy); }
+.m4-page p, .assessment-page > p { color: var(--lms-muted); font-size: .9375rem; line-height: 1.6; }
+.m4-list { gap: 12px; margin-block: 18px; list-style: none; padding: 0; }
+.m4-card { border: 1px solid var(--lms-border); border-radius: var(--lms-radius); background: var(--lms-surface); box-shadow: var(--lms-shadow); padding: clamp(16px, 2.5vw, 24px); min-width: 0; overflow-wrap: anywhere; }
+.m4-card.m4-row > div:first-child { flex: 1; min-width: min(220px, 100%); }
+.m4-row { gap: 10px 18px; }
+.m4-page a:not(.btn) { text-underline-offset: 3px; }
+.m4-form { max-width: 760px; }
+.m4-form-header { border-top: 3px solid var(--lms-blue); }
+.m4-option { border: 1px solid var(--lms-border); background: var(--lms-surface); min-height: 44px; padding: 10px 12px; border-radius: var(--lms-radius-sm); }
+.m4-option:hover, .m4-option:has(:checked) { background: var(--lms-tint); border-color: #91c2dd; }
+.m4-option input { width: 16px; height: 16px; }
+.m4-teacher-form :is(input:not([type="checkbox"]), textarea), .m4-sign-in input { border-color: var(--lms-field-border); min-height: var(--lms-control-height); padding: 9px 12px; border-radius: var(--lms-radius-sm); background: var(--lms-surface); }
+.assessment-page { width: min(100%, var(--lms-reading-width)); max-width: unset; min-height: 100vh; padding: 24px var(--lms-gutter) 72px; margin-inline: auto; color: var(--lms-text); }
+.assessment-page > h1 { margin-top: 22px; }
+.assessment-page .m4-card { margin: 14px 0; }
+.assessment-page .learning-button { height: auto; min-height: var(--lms-control-height); border-radius: var(--lms-radius-sm); font-size: .875rem; }
+.assessment-page label { font-size: .875rem; font-weight: 600; color: var(--lms-text); }
+.assessment-page .m4-option { font-weight: 400; }
+.assessment-page input:not([type="radio"]):not([type="checkbox"]), .assessment-page textarea, .assessment-page select { border-radius: var(--lms-radius-sm); border-color: var(--lms-field-border); padding: 9px 12px; min-height: var(--lms-control-height); font-size: .9375rem; font-weight: 400; }
+.assessment-page textarea { resize: vertical; }
+.assessment-page .m4-card fieldset { min-width: 0; }
+.assessment-page legend { color: var(--lms-navy); font-weight: 700; font-size: 1rem; }
+.assessment-timer { background: var(--lms-navy); border-radius: var(--lms-radius); padding: 12px 18px; box-shadow: var(--lms-shadow-hover); align-items: center; }
+.assessment-timer.is-urgent { background: #991b1b; }
+.assessment-timer span { font-size: .875rem; }
+.assessment-state, .assessment-enrolled { display: inline-flex; align-items: center; white-space: nowrap; border-radius: 999px; padding: 4px 9px; font-weight: 600; font-size: .75rem; }
+.assessment-enrolled { color: var(--lms-success); background: var(--lms-success-bg); }
+.assessment-score { border-radius: var(--lms-radius-sm); font-size: .8125rem; border-width: 1px; }
+.assessment-feedback { border-radius: var(--lms-radius-sm); background: var(--lms-tint); padding: 14px; }
+.assessment-editor-heading { flex-wrap: wrap; }
+.assessment-editor-group { border: 1px solid var(--lms-border); border-radius: var(--lms-radius); background: #f8fafc; padding: clamp(14px, 2vw, 22px); }
+.assessment-question-editor { border: 1px solid var(--lms-border) !important; box-shadow: var(--lms-shadow); }
+.assessment-edit-choice { grid-template-columns: 20px minmax(0, 1fr) 40px; }
+.assessment-editor-actions { border-top: 1px solid var(--lms-border); }
+.assessment-date-badge, .assessment-attempt-badge { border-radius: var(--lms-radius-sm); border: 1px solid var(--lms-border); background: var(--lms-tint); min-height: 60px; padding: 8px 10px; }
+.assessment-date-badge strong { font-size: .8125rem; }
+.assessment-date-badge--open { background: var(--lms-warning-bg); border-color: #e8cc80; color: var(--lms-warning); }
+.assessment-date-badge--closed { background: var(--lms-danger-bg); border-color: #edc9ce; color: var(--lms-danger); }
+.assessment-attempt-badge.is-exhausted { background: var(--lms-bg); color: var(--lms-muted); }
+.assessment-preview-warning { border-radius: var(--lms-radius-sm); }
+@media (max-width: 650px) {
+  .assessment-page { padding: 16px var(--lms-gutter) 70px; }
+  .m4-card.m4-row { align-items: flex-start; }
+  .assessment-actions { gap: 8px; }
+  .assessment-date-badge strong { white-space: normal; }
+  .assessment-editor-heading { align-items: flex-start; }
+  .assessment-page .learning-button { white-space: normal; }
 }

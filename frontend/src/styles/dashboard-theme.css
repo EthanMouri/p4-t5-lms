@@ -1,90 +1,92 @@
-/*
- * Dashboard theme: variables, resets and shared building blocks.
- * Everything is scoped to .dashboard-app, so nothing here leaks into
- * the rest of the app or touches your team's src/index.css.
- *
- * :where() keeps the element resets at zero specificity, so any class
- * (like .btn-primary) still overrides them.
- */
+/* Dashboard, notifications, class views and administration share LMS tokens. */
 .dashboard-app {
-  --bg: #f4f4f8;
-  --surface: #ffffff;
-  --border: #051923;
-  --text: #16161d;
-  --muted: #0582ca;
-  --primary: #00a6fb;
-  --primary-soft: #92d7ff;
-  --dark: #051923;
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow: 0 1px 2px rgba(22, 22, 29, 0.04), 0 4px 16px rgba(22, 22, 29, 0.04);
+  --bg: var(--lms-bg);
+  --surface: var(--lms-surface);
+  --border: var(--lms-border);
+  --text: var(--lms-text);
+  --muted: var(--lms-muted);
+  --primary: var(--lms-primary);
+  --primary-soft: var(--lms-tint-strong);
+  --dark: var(--lms-navy);
+  --radius: var(--lms-radius);
+  --radius-sm: var(--lms-radius-sm);
+  --shadow: var(--lms-shadow);
   --rail-w: 64px;
   --panel-w: 220px;
-
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--text);
   background: var(--bg);
-  -webkit-font-smoothing: antialiased;
-
+  font-family: var(--lms-font);
   display: flex;
   min-height: 100vh;
 }
-
-:where(.dashboard-app) *,
-:where(.dashboard-app) *::before,
-:where(.dashboard-app) *::after { box-sizing: border-box; }
-:where(.dashboard-app) :is(button, input, select) { font: inherit; color: inherit; }
+:where(.dashboard-app) :is(button, input, select, textarea) { font: inherit; color: inherit; }
 :where(.dashboard-app) button { cursor: pointer; background: none; border: 0; padding: 0; }
-:where(.dashboard-app) svg { flex-shrink: 0; }
+:where(.dashboard-app) svg { flex-shrink: 0; vertical-align: middle; }
 :where(.dashboard-app) select {
-  height: 38px; padding: 0 30px 0 12px;
-  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%236b6b7b' stroke-width='2'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center;
-  border: 1px solid var(--border); border-radius: var(--radius-sm);
-  font-size: 13px; appearance: none; cursor: pointer;
+  min-height: var(--lms-control-height); max-width: 100%; padding: 0 32px 0 12px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23536879' stroke-width='1.7'%3E%3Cpath d='m3 5 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border: 1px solid var(--lms-field-border); border-radius: var(--radius-sm);
+  font-size: .875rem; appearance: none; cursor: pointer;
 }
-
-/* Layout */
 .dashboard-app .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.dashboard-app .content { padding: 24px 28px 32px; flex: 1; }
+.dashboard-app .content {
+  width: 100%; max-width: var(--lms-page-width); margin-inline: auto;
+  padding: 24px var(--lms-gutter) 96px; flex: 1; min-width: 0;
+}
 .dashboard-app .placeholder { padding-top: 8px; }
-
-/* Shared: buttons */
+.dashboard-app .m4-nav {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  padding: 9px 12px; margin: 0 0 30px;
+  background: white; border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.dashboard-app .m4-nav a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 8px 15px; font-size: .875rem; font-weight: 600;
+  text-decoration: none; color: var(--muted); border: 0; border-radius: var(--radius-sm);
+  white-space: nowrap; transition: background .15s, color .15s;
+}
+.dashboard-app .m4-nav a:hover { color: var(--primary); background: var(--lms-tint); }
+.dashboard-app .m4-nav a[aria-current="page"] { color: var(--primary); background: var(--lms-tint); font-weight: 700; }
+.dashboard-app .nav-logout {
+  min-height: 38px; border-radius: var(--radius-sm);
+  border: 1px solid var(--lms-field-border); padding: 0 14px;
+  background: var(--surface); font-size: .875rem; font-weight: 600; color: var(--lms-primary);
+}
+.dashboard-app .nav-logout:hover { background: var(--lms-tint); border-color: var(--primary); }
 .dashboard-app .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 36px; padding: 0 14px;
-  border-radius: var(--radius-sm);
-  font-size: 13px; font-weight: 500;
-  white-space: nowrap;
-  transition: background .15s, border-color .15s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: var(--lms-control-height); padding: 8px 15px;
+  border: 1px solid transparent; border-radius: var(--radius-sm);
+  font-size: .875rem; line-height: 1.35; font-weight: 600;
+  white-space: nowrap; text-decoration: none;
+  transition: background .15s, border-color .15s, box-shadow .15s;
 }
-.dashboard-app .btn-primary { background: var(--primary); color: #fff; }
-.dashboard-app .btn-primary:hover { background: #0582ca; }
-.dashboard-app .btn-dark { background: var(--dark); color: #fff; }
-.dashboard-app .btn-ghost { color: #3d3d4a; }
-.dashboard-app .btn-ghost:hover { background: var(--surface); }
-.dashboard-app .btn-outline { border: 1px solid var(--border); background: var(--surface); }
-.dashboard-app .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.dashboard-app .btn-primary, .dashboard-app .btn-dark { background: var(--primary); color: #fff; }
+.dashboard-app .btn-primary:hover:not(:disabled), .dashboard-app .btn-dark:hover:not(:disabled) { background: var(--lms-primary-hover); }
+.dashboard-app .btn-ghost { color: var(--muted); }
+.dashboard-app .btn-ghost:hover:not(:disabled) { background: var(--lms-tint); color: var(--primary); }
+.dashboard-app .btn-outline { border-color: var(--lms-field-border); background: var(--surface); color: var(--primary); }
+.dashboard-app .btn-outline:hover:not(:disabled) { border-color: var(--primary); background: var(--lms-tint); }
+.dashboard-app .btn:disabled { opacity: .5; cursor: not-allowed; }
 .dashboard-app .btn-block { width: 100%; }
-
-/* Shared: icon buttons and avatars (used by Topbar, Sidebar, CourseCard) */
 .dashboard-app .icon-btn {
-  width: 36px; height: 36px; border-radius: 10px;
-  display: grid; place-items: center;
-  font-size: 18px; color: var(--muted);
-  position: relative;
+  width: var(--lms-control-height); height: var(--lms-control-height);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  display: grid; place-items: center; font-size: 19px; color: var(--primary);
+  position: relative; background: var(--surface); flex: 0 0 auto;
 }
-.dashboard-app .icon-btn:hover { background: var(--bg); color: var(--text); }
+.dashboard-app .icon-btn:hover { background: var(--lms-tint); border-color: var(--lms-field-border); }
 .dashboard-app .avatar {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--primary); color: #fff;
-  display: grid; place-items: center;
-  font-size: 11px; font-weight: 600;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: #fff; display: inline-grid; place-items: center;
+  font-size: .75rem; line-height: 1; font-weight: 650; flex: 0 0 auto; text-align: center;
 }
-.dashboard-app .avatar-sm { width: 22px; height: 22px; font-size: 9px; }
-
+.dashboard-app .avatar-sm { width: 30px; height: 30px; font-size: .69rem; }
 .dashboard-app .mobile-only { display: none; }
-
 @media (max-width: 768px) {
   .dashboard-app .mobile-only { display: grid; }
-  .dashboard-app .content { padding: 18px 16px 28px; }
+  .dashboard-app .content { padding-top: 16px; }
+  .dashboard-app .m4-nav { padding: 7px; margin-bottom: 22px; gap: 4px; }
+  .dashboard-app .m4-nav a, .dashboard-app .nav-logout { padding-inline: 10px; }
 }

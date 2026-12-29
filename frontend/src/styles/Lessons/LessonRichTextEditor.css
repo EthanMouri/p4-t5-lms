@@ -1,7 +1,7 @@
 /* Editor controls are separate from the document styling and scoped to this feature. */
 .lesson-editor {
   min-width: 0;
-  border: 3px solid #006494;
+  border: 3px solid var(--lms-primary);
   border-radius: 12px;
   overflow: hidden;
   transition:
@@ -20,15 +20,15 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.65rem;
-  border-bottom: 1px solid #c9e3f0;
-  background: #eef8fd;
+  border-bottom: 1px solid var(--lms-border);
+  background: var(--lms-tint);
 }
 .lesson-editor__tool-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.15rem;
   padding-right: 0.5rem;
-  border-right: 1px solid #b5d8ea;
+  border-right: 1px solid var(--lms-border);
 }
 .lesson-editor__tool-group:last-child {
   border-right: 0;
@@ -44,7 +44,7 @@
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
@@ -55,12 +55,12 @@
 }
 .lesson-editor__tool[aria-pressed="true"],
 .lesson-editor__tool[aria-pressed="true"]:hover {
-  border-color: #006494;
-  background: #006494;
+  border-color: var(--lms-primary);
+  background: var(--lms-primary);
   color: #fff;
 }
 .lesson-editor__tool:disabled {
-  color: #64748b;
+  color: var(--lms-subtle);
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -69,7 +69,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.4rem;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 0.75rem;
   font-weight: 650;
 }
@@ -82,10 +82,10 @@
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 0.85rem;
-  border: 1px solid #a9cfe3;
+  border: 1px solid var(--lms-field-border);
   border-radius: 5px;
   background-color: #fff;
-  color: #051923;
+  color: var(--lms-ink);
   font: inherit;
   font-size: 0.8rem;
 }
@@ -98,7 +98,7 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   padding: 0.65rem 0.85rem;
-  border-bottom: 1px solid #b5d8ea;
+  border-bottom: 1px solid var(--lms-border);
   background: #e5f3fb;
 }
 .lesson-editor__context-tools p {
@@ -107,16 +107,16 @@
   font-size: 0.75rem;
 }
 .lesson-editor__context-title {
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 0.8rem;
   font-weight: 750;
 }
 .lesson-editor__context-tools button {
   padding: 0.35rem 0.55rem;
-  border: 1px solid #a9cfe3;
+  border: 1px solid var(--lms-field-border);
   border-radius: 3px;
   background: #fff;
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 0.75rem;
   cursor: pointer;
 }
@@ -133,7 +133,7 @@
   outline: none;
 }
 .lesson-editor:focus-within {
-  border-color: #0582ca;
+  border-color: var(--lms-blue);
   box-shadow:
     0 0 0 4px #00a6fb26,
     0 5px 18px #0035540c;
@@ -145,7 +145,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   padding: 1rem;
-  border-bottom: 1px solid #a9cfe3;
+  border-bottom: 1px solid var(--lms-field-border);
   background: #f2f9fd;
 }
 .lesson-editor__field {
@@ -155,7 +155,7 @@
   min-width: 0;
 }
 .lesson-editor__field label {
-  color: #003554;
+  color: var(--lms-navy);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -163,10 +163,10 @@
   width: 100%;
   min-height: 2.5rem;
   padding: 0.5rem 0.65rem;
-  border: 1px solid #91bcd3;
+  border: 1px solid var(--lms-field-border);
   border-radius: 3px;
   background: #fff;
-  color: #051923;
+  color: var(--lms-ink);
   font: inherit;
   font-size: 0.85rem;
 }
@@ -195,9 +195,9 @@
   gap: 0.5rem;
   min-height: 2.5rem;
   padding: 0.5rem 0.9rem;
-  border: 1px solid #006494;
+  border: 1px solid var(--lms-primary);
   border-radius: 4px;
-  background: #006494;
+  background: var(--lms-primary);
   color: #fff;
   font: inherit;
   font-size: 0.85rem;
@@ -205,16 +205,16 @@
   cursor: pointer;
 }
 .lesson-editor__action:hover:not(:disabled) {
-  border-color: #003554;
-  background: #003554;
+  border-color: var(--lms-navy);
+  background: var(--lms-navy);
 }
 .lesson-editor__action--secondary {
   background: #fff;
-  color: #006494;
+  color: var(--lms-primary);
 }
 .lesson-editor__action--secondary:hover:not(:disabled) {
-  background: #eef8fd;
-  color: #003554;
+  background: var(--lms-tint);
+  color: var(--lms-navy);
 }
 .lesson-editor__action:disabled {
   opacity: 0.5;
@@ -224,7 +224,7 @@
 .lesson-editor input:focus-visible,
 .lesson-editor select:focus-visible,
 .lesson-editor__action:focus-visible {
-  outline: 2px solid #0582ca;
+  outline: 2px solid var(--lms-blue);
   outline-offset: 3px;
 }
 @media (max-width: 640px) {
@@ -343,8 +343,8 @@
 .lesson-editor__tool:hover:not(:disabled),
 .lesson-editor__context-tools button:hover,
 .lesson-editor__action--secondary:hover:not(:disabled) {
-  background: #006494;
-  border-color: #006494;
+  background: var(--lms-primary);
+  border-color: var(--lms-primary);
   color: #fff;
 }
 .lesson-editor__action--danger {
@@ -357,3 +357,17 @@
   border-color: #a61b30;
   color: #fff;
 }
+
+.lesson-editor { border: 1px solid var(--lms-field-border); border-radius: var(--lms-radius); background: var(--lms-surface); }
+.lesson-editor:focus-within { border-color: var(--lms-blue); box-shadow: 0 0 0 3px var(--lms-tint-strong); }
+.lesson-editor__toolbar { background: #f5f8fa; border-bottom-color: var(--lms-border); }
+.lesson-editor__tool-group { border-right-color: var(--lms-border); }
+.lesson-editor__tool { border-radius: 6px; font-size: 1rem; }
+.lesson-editor__tool:hover:not(:disabled), .lesson-editor__context-tools button:hover, .lesson-editor__action--secondary:hover:not(:disabled) { background: var(--lms-tint-strong); color: var(--lms-primary); border-color: var(--lms-field-border); }
+.lesson-editor__tool[aria-pressed="true"], .lesson-editor__tool[aria-pressed="true"]:hover { background: var(--lms-primary); color: #fff; border-color: var(--lms-primary); }
+.lesson-editor__select-label select, .lesson-editor__field input, .lesson-editor__context-tools button { border-color: var(--lms-field-border); border-radius: 6px; }
+.lesson-editor__context-tools, .lesson-editor__insert-panel { background: var(--lms-tint); border-bottom-color: var(--lms-border); }
+.lesson-editor__document { min-height: 17rem; padding: clamp(14px, 3vw, 24px); }
+.lesson-editor__action { border-radius: var(--lms-radius-sm); font-weight: 600; }
+.lesson-toolbar-more { border-color: var(--lms-border); }
+.lesson-toolbar-menu { box-shadow: var(--lms-shadow-popover); border-color: var(--lms-border); border-radius: var(--lms-radius); }

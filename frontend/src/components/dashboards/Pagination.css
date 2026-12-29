@@ -1,11 +1,10 @@
-.dashboard-app .pagination { display: flex; align-items: center; gap: 4px; }
+.dashboard-app .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .dashboard-app .page-btn {
-  min-width: 34px; height: 34px; padding: 0 8px;
-  border-radius: 8px;
-  display: grid; place-items: center;
-  font-size: 13px; color: #3d3d4a;
+  min-width: 35px; height: 35px; padding: 0 9px; border: 1px solid var(--border);
+  background: var(--surface); border-radius: var(--radius-sm);
+  display: grid; place-items: center; font-size: .8125rem; color: var(--muted);
 }
-.dashboard-app .page-btn:hover:not(:disabled) { background: var(--surface); color: #000000}
-.dashboard-app .page-btn.is-active { background: var(--primary); color: #fff; font-weight: 600; }
-.dashboard-app .page-btn:disabled { opacity: .35; cursor: default; }
-.dashboard-app .page-gap { padding: 0 6px; color: var(--muted); }
+.dashboard-app .page-btn:hover:not(:disabled) { background: var(--lms-tint); color: var(--primary); }
+.dashboard-app .page-btn.is-active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 650; }
+.dashboard-app .page-btn:disabled { opacity: .45; cursor: not-allowed; }
+.dashboard-app .page-gap { padding: 0 5px; color: var(--muted); }

@@ -123,14 +123,14 @@ export default function LessonListPage() {
 
   if (!authLoading && (!userId || !role)) {
     return (
-      <main style={{ minHeight: '100vh', padding: '32px 24px', background: '#f4f4f8' }}>
+      <main className="lesson-list-page">
         <p role="alert">Sign in to view your lessons.</p>
       </main>
     );
   }
 
   return (
-    <main style={{ minHeight: '100vh', padding: '32px 24px', background: '#f4f4f8' }}>
+    <main className="lesson-list-page">
       {authLoading || loading ? (
         <p role="status">Loading lessons…</p>
       ) : (

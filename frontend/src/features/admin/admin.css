@@ -144,3 +144,14 @@
 .admin-success {
   color: #15803d;
 }
+
+.admin-header h1 { font-size: var(--lms-heading); font-weight: 700; letter-spacing: -.025em; color: var(--lms-navy); }
+.admin-section-heading h2 { font-size: var(--lms-h2); font-weight: 650; color: var(--lms-navy); }
+.admin-metric { padding: 18px; gap: 5px; }
+.admin-metric strong { color: var(--lms-primary); font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.admin-table th { background: var(--lms-bg); color: var(--lms-muted); font-size: .8rem; font-weight: 650; }
+.admin-table td { font-size: .875rem; }
+.admin-table tr:hover td { background: var(--lms-tint); }
+.admin-panel { min-width: 0; }
+.admin-back-link { font-size: .875rem; font-weight: 600; text-decoration: none; }
+@media(max-width: 640px) { .admin-header, .admin-section-heading { flex-wrap: wrap; } .admin-panel { padding: 14px; } }

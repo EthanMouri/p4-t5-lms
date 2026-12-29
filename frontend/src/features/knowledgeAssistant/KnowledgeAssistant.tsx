@@ -104,15 +104,15 @@ export default function KnowledgeAssistant({ initialCourseId = null }: { initial
 
   return <section className="assistant-content">
     <p>Ask about published course material and learning policies.</p>
-    <div className="flex flex-wrap gap-3 items-end">
-      <label className="flex flex-col gap-1">Course
+    <div className="assistant-controls">
+      <label className="assistant-course">Course
         <select value={courseId ?? ""} disabled={busy} className="border rounded p-2"
           onChange={event => { setCourseId(event.target.value ? Number(event.target.value) : null); setFile(null); setApproved(false); reset(); }}>
           <option value="">General LMS knowledge</option>
           {courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
         </select>
       </label>
-      <button type="button" className="border rounded px-3 py-2" disabled={busy} onClick={reset}>New conversation</button>
+      <button type="button" className="assistant-new" disabled={busy} onClick={reset}>New conversation</button>
     </div>
     {error && <p role="alert" className="border border-red-500 rounded p-3">{error}</p>}
     {notice && <p role="status">{notice}</p>}
@@ -129,7 +129,7 @@ export default function KnowledgeAssistant({ initialCourseId = null }: { initial
       </article>)}
       {busy && <p role="status">Processing locally…</p>}
     </div>
-    {source && <aside className="border rounded p-4 space-y-2">
+    {source && <aside className="assistant-source">
       <h2 className="font-semibold">{source.caption}</h2><p className="whitespace-pre-wrap">{source.text}</p>
       {source.lessonPath && <a className="underline block" href={source.lessonPath}>Open published LMS lesson</a>}
       <button type="button" className="underline" onClick={() => setSource(null)}>Close source</button>
@@ -161,11 +161,11 @@ export default function KnowledgeAssistant({ initialCourseId = null }: { initial
             onChange={event => void changeLesson(lesson, event.target.checked)}/>{lesson.title}
         </label>)}
       </section>}
-      <form onSubmit={upload} className="space-y-3">
+      <form onSubmit={upload} className="assistant-upload">
         <h3 className="font-semibold">Add approved document</h3>
         <label className="block">Document <input aria-label="Document" type="file" accept=".pdf,.md,.txt,.html,.htm"
           key={courseId ?? "global"} disabled={busy} onChange={event => setFile(event.target.files?.[0] ?? null)} /></label>
-        <label className="flex gap-2 items-center"><input type="checkbox" checked={approved} disabled={busy}
+        <label className="assistant-setting"><input type="checkbox" checked={approved} disabled={busy}
           onChange={event => setApproved(event.target.checked)} /> Approved training material, containing no private learner data.</label>
         <button type="submit" disabled={busy || !file || !approved} className="bg-sky-600 text-white rounded px-3 py-2 disabled:opacity-50">Index document</button>
       </form>
